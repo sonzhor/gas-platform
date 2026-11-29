@@ -1,0 +1,281 @@
+/* Чистый слой: экраны «Путь», «Темы», «Профиль».
+   Принцип: меньше рамок и подписей, цвет остаётся в кнопках, плитках и полосках.
+   Подключается последним в main.jsx и перекрывает наслоённые правила выше. */
+
+/* ───────── Путь: шапка ───────── */
+:root:root .learn-head { align-items: center; margin-bottom: 10px; }
+:root:root .path-stats { gap: 4px; }
+:root:root .path-stats .sc { height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 13%, transparent); box-shadow: none; }
+:root:root .path-stats .sc b { font-size: .95rem; color: var(--c); }
+
+/* ───────── Путь: приветствие, главная кнопка, прогресс — один блок ───────── */
+.hero2 { display: grid; gap: 14px; margin: 4px 0 18px; }
+.hero2-say { display: flex; align-items: center; gap: 12px; }
+.hero2-say > div { min-width: 0; }
+.hero2-say b { display: block; font-size: 1.1rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; }
+.hero2-say small { margin-top: 2px; font-size: .86rem; font-weight: 600; }
+.hero2-go { display: grid; gap: 1px; justify-items: center; width: 100%; min-height: 60px; padding: 10px 16px; border-radius: 16px; background: var(--c); color: #fff; text-align: center; box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 60%, #000); transition: transform .1s, box-shadow .1s; }
+.hero2-go span { font-size: 1.08rem; font-weight: 900; letter-spacing: .01em; }
+.hero2-go small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.85); font-size: .8rem; font-weight: 700; }
+.hero2-go:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 60%, #000); }
+.hero2-prog { display: flex; align-items: center; gap: 10px; }
+.hero2-prog .bar { flex: 1; height: 8px; border-radius: 99px; }
+.hero2-prog small { flex: none; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hero2-rev { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 14%, transparent); color: #d97706; }
+.hero2-rev b { flex: 1; font-size: .95rem; font-weight: 800; }
+.hero2-rev em { font-style: normal; font-weight: 900; }
+:root[data-theme='dark'] .hero2-rev { color: #fbbf24; }
+
+/* ───────── Переключатель Путь / Темы ───────── */
+:root:root .jp-tabs { gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--muted) 14%, transparent); box-shadow: none; }
+:root:root .jp-tabs button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 800; box-shadow: none; }
+:root:root .jp-tabs button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 0 var(--line); }
+
+/* ───────── Темы ───────── */
+:root:root .jp-list { gap: 26px; margin-top: 18px; }
+:root:root .jp-stage { gap: 8px; }
+:root:root .jp-st { display: grid; gap: 2px; margin: 0 2px 4px; }
+:root:root .jp-st b { font-size: 1.15rem; font-weight: 900; letter-spacing: -.02em; }
+:root:root .jp-st small { font-size: .84rem; }
+:root:root .jp-mc { gap: 14px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: none; }
+:root:root .jp-mc:active { transform: scale(.985); border-width: 1.5px; }
+:root:root .jp-mc.cur { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+:root:root .jp-mc.lock { opacity: 1; }
+:root:root .jp-mc.lock .tile { opacity: .7; }
+:root:root .jp-mc.lock .jp-mc-t b { color: var(--soft); }
+:root:root .jp-mc.lock .jp-mc-t small { color: var(--muted); }
+:root:root .jp-mc > svg:last-child { color: var(--muted); }
+:root:root .jp-mc-t b { font-size: 1rem; font-weight: 800; }
+:root:root .jp-mc-t small { font-size: .8rem; font-weight: 700; color: var(--muted); }
+:root:root .jp-mc-bar { height: 6px; margin-top: 4px; }
+:root:root .jp-tag.cur-tag { padding: 4px 10px; background: var(--c); color: #fff; font-size: .72rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
+
+/* ───────── Путь по модулю ───────── */
+:root:root .jp-path-head { gap: 12px; margin: 14px 0 4px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:root .jp-path-head > div { flex: 1; min-width: 0; order: 1; }
+:root:root .jp-path-head b { font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+:root:root .jp-path-head small { margin-top: 1px; font-size: .84rem; text-transform: none; letter-spacing: 0; color: var(--muted); }
+:root:root .jp-path-head > .tile { order: 2; }
+:root:root .jp-back { order: 0; width: 40px; height: 40px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--text); }
+:root:root .jp-chap-label { display: flex; align-items: center; gap: 12px; width: 100%; margin: 26px 0 16px; padding: 0 4px; }
+:root:root .jp-chap-label::before, :root:root .jp-chap-label::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: var(--line); }
+:root:root .jp-chap-label b { max-width: 70%; padding: 0; color: var(--muted); font-size: .84rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+:root:root .jp-pill { font-size: .7rem; letter-spacing: .02em; text-transform: none; }
+:root:root .jp-cap b { font-size: .86rem; }
+
+/* ───────── Профиль ───────── */
+:root:root .pf-gear-btn { border: 0; background: transparent; color: var(--muted); }
+:root:root .pf-meta { margin: 2px 0 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
+:root:root .profile-badges:empty { display: none; }
+:root:root .pf-edit-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin-top: 12px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--green-l); color: var(--green-d); font-weight: 800; box-shadow: none; }
+:root[data-theme='dark'] .pf-edit-btn { color: var(--green); }
+:root:root .pf-edit-btn:active { transform: scale(.96); }
+
+/* плитки статистики: цветные, без рамок и разделителей */
+:root:root .xt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root:root .xt-i { display: grid; justify-items: center; gap: 2px; padding: 12px 2px 10px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--k) 12%, transparent); box-shadow: none; }
+:root:root .xt-ic { display: grid; place-items: center; width: auto; height: auto; background: none; color: var(--k); }
+:root:root .xt-i b { font-size: 1.15rem; font-weight: 900; line-height: 1.2; }
+:root:root .xt-i small { font-size: .72rem; font-weight: 700; }
+
+/* уровень: одна строка и полоса */
+:root:root .profile-level, :root:root .profile-side .profile-level { display: block; margin: 16px 0 0; padding: 14px 16px; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--green) 10%, transparent); box-shadow: none; }
+:root:root .pl-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+:root:root .pl-top b { font-size: 1.05rem; font-weight: 900; }
+:root:root .pl-top span { flex: 1; color: var(--muted); font-size: .88rem; font-weight: 700; }
+:root:root .pl-top em { font-style: normal; color: var(--green-d); font-size: .88rem; font-weight: 900; }
+:root[data-theme='dark'] .pl-top em { color: var(--green); }
+:root:root .profile-level .bar { height: 10px; background: color-mix(in srgb, var(--green) 18%, transparent); }
+
+/* Pro-ссылка и списки без лишних рамок */
+:root:root .plink { border: 0; background: color-mix(in srgb, #f59e0b 14%, transparent); }
+:root:root .profile-mod-list { padding: 0; border: 0; background: none; }
+
+/* ───────── Выбор языка ───────── */
+:root:root .lang-btn { height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--text); font-size: .88rem; font-weight: 800; letter-spacing: .02em; box-shadow: none; }
+:root:root .lang-pick.open .lang-btn { background: var(--green-l); color: var(--green-d); }
+:root[data-theme='dark'] .lang-pick.open .lang-btn { color: var(--green); }
+:root:root .lang-menu { width: 196px; padding: 6px; border: 0; border-radius: 18px; background: var(--card); box-shadow: 0 14px 34px rgba(8, 20, 14, .22); }
+:root[data-theme='dark'] .lang-menu { background: color-mix(in srgb, var(--card) 92%, #fff); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
+:root:root .lang-opt { min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 700; }
+:root:root .lang-opt.on { background: none; color: var(--green-d); }
+:root[data-theme='dark'] .lang-opt.on { color: var(--green); }
+:root:root .lang-name { font-size: .98rem; font-weight: 800; }
+:root:root .lang-ok { color: var(--green); }
+:root:root .lang-seg { margin-top: 12px; }
+:root:root .lang-seg button { font-size: .92rem; }
+
+/* ───────── Аватары и рейтинг: без рамок и колец ───────── */
+:root:root:root:root .avatar { box-shadow: none; border: 0; }
+:root:root .board, :root:root .lb-page .board { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+:root:root .board .lrow, :root:root .lb-page .board .lrow { margin: 0; padding: 10px 10px; border: 0; border-radius: 16px; background: none; box-shadow: none; }
+:root:root .board .lrow + .lrow, :root:root .lb-page .board .lrow + .lrow { border-top: 0; }
+:root:root .board .lrow.me, :root:root .lb-page .board .lrow.me { background: color-mix(in srgb, var(--green) 12%, transparent); }
+:root:root .mine { border: 0; }
+
+/* ───────── Окно Pro: плоский, спокойный вид (низ окна с тарифами и кнопками не менялся) ───────── */
+.pro-orb { display: none; }
+:root:root .pro-modal .pro-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; margin: 0 -18px; padding: 30px 22px 24px; background: #f7b41a; overflow: visible; }
+:root:root .pro-modal .pro-mascot { grid-row: 1 / span 2; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 26px; background: rgba(255, 255, 255, .4); box-shadow: none; }
+:root:root .pro-modal .pro-mascot > * { transform: scale(.84); }
+:root:root .pro-modal .pro-hero h1 { align-self: end; margin: 0; color: #1c1203; font-size: 2rem; font-weight: 900; letter-spacing: -.035em; line-height: 1.05; }
+:root:root .pro-modal .pro-hero h1 em { display: inline; margin: 0; padding: 0; border-radius: 0; background: none; color: inherit; font-style: normal; }
+:root:root .pro-modal .pro-hero p { align-self: start; margin: 0; color: rgba(28, 18, 3, .74); font-size: .94rem; font-weight: 700; line-height: 1.35; }
+:root:root .pro-modal .pro-hero .pro-on { color: #1c1203; }
+
+:root:root .pro-modal .pro-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 18px 0 4px; padding: 16px 0 14px; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+:root:root .pro-modal .pro-stats span { display: grid; justify-items: center; gap: 2px; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .76rem; font-weight: 700; line-height: 1.25; text-align: center; }
+:root:root .pro-modal .pro-stats span + span { border-left: 1.5px solid var(--line); }
+:root:root .pro-modal .pro-stats b { color: var(--text); font-size: 1.6rem; font-weight: 900; letter-spacing: -.02em; }
+
+.pro-pitch { margin: 22px 0 0; }
+.pro-pitch h2 { margin: 0 0 8px; font-size: 1.28rem; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; }
+.pro-pitch p { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.55; }
+
+:root:root .pro-modal .pro-sub { margin: 30px 0 12px; color: var(--text); font-size: 1.1rem; font-weight: 900; letter-spacing: -.015em; text-transform: none; }
+
+.pro-flow { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.pro-flow li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding-bottom: 18px; }
+.pro-flow li:last-child { padding-bottom: 0; }
+.pro-flow li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 36px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line); }
+.pro-flow .n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #f59e0b; color: #1c1203; font-size: .95rem; font-weight: 900; }
+.pro-flow b { display: block; margin-top: 5px; font-size: 1rem; font-weight: 800; }
+.pro-flow small { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+
+:root:root .pro-modal .features { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; padding: 0; }
+:root:root .pro-modal .features li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; padding: 14px 0; border: 0; border-radius: 0; background: none; }
+:root:root .pro-modal .features li + li { border-top: 1.5px solid var(--line); }
+:root:root .pro-modal .features li:last-child:nth-child(odd) { grid-column: auto; }
+:root:root .pro-modal .features li > div { display: block; }
+:root:root .pro-modal .features .tile { width: 36px; height: 36px; border-radius: 11px; }
+:root:root .pro-modal .features b { display: block; font-size: .98rem; font-weight: 800; line-height: 1.25; }
+:root:root .pro-modal .features small { display: block; margin-top: 2px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+
+.pro-try { display: grid; gap: 12px; padding: 18px; border-radius: 20px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.pro-try > b { font-size: 1.02rem; font-weight: 800; line-height: 1.35; }
+.pro-try ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pro-try li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--card); font-size: .92rem; font-weight: 700; }
+.pro-try li.ok { background: color-mix(in srgb, var(--green) 16%, var(--card)); color: var(--green-d); font-weight: 800; }
+:root[data-theme='dark'] .pro-try li.ok { color: var(--green); }
+.pro-try p { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.pro-try p svg { flex: none; margin-top: 1px; color: #f59e0b; }
+.pro-try p span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+:root:root .pro-modal .pro-cmp { border: 0; border-radius: 18px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+:root:root .pro-modal .pro-cmp .row { border-top-color: color-mix(in srgb, var(--text) 8%, transparent); }
+:root:root .pro-modal .pro-faq details { border: 0; border-radius: 16px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+/* низ окна компактнее */
+:root:root .pro-foot { gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 0; box-shadow: 0 -10px 24px -12px rgba(0, 0, 0, .25); }
+:root:root .pro-foot .plans { gap: 8px; }
+:root:root .pro-foot .plans button { min-height: 0; padding: 10px 12px; border-width: 1.5px; border-radius: 14px; }
+:root:root .pro-foot .plans button b { font-size: .98rem; }
+:root:root .pro-foot .plans button small { font-size: .74rem; }
+:root:root .pro-foot .plans button em { font-size: .68rem; }
+
+:root:root .pro-foot .btn { min-height: 52px; }
+:root:root .pro-foot .note { margin: 0; font-size: .74rem; }
+:root:root .pro-foot .plans button { padding: 8px 12px; }
+
+/* переключатели в настройках без рамок */
+:root:root .settings-page .seg { border: 0; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+:root:root .settings-page .seg button { border: 0; }
+:root:root .settings-page .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 0 var(--line); }
+
+/* редактор аватара: без колец вокруг превью и вариантов */
+:root:root .avb-big { box-shadow: none; }
+:root:root .avb-grid button { box-shadow: none; }
+:root:root .avb-grid button.on { box-shadow: none; }
+:root:root .avb-tabs button { border: 0; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+:root:root .avb-tabs button.on { background: var(--green); color: #fff; }
+
+/* ───────── Гас: спокойная «живая» анимация ─────────
+   Всегда идёт лёгкий базовый слой (покачивание, руки, взгляд, росток, моргание): амплитуда до 3 px и 7°.
+   Прыжки, тряска и взмах рукой остаются под prefers-reduced-motion: no-preference, как раньше. */
+.mascot .m-look, .mascot .m-armL, .mascot .m-armR, .mascot .m-body { transform-box: view-box; }
+@keyframes gas-idle { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-3px) rotate(1.2deg); } }
+@keyframes gas-idle-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+@keyframes gas-armL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+@keyframes gas-armR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes gas-look { 0%, 12% { transform: translate(0, 0); } 24%, 38% { transform: translate(2px, -.6px); } 50%, 60% { transform: translate(0, 0); } 74%, 90% { transform: translate(-2px, .5px); } 100% { transform: translate(0, 0); } }
+@keyframes gas-sway2 { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.mascot.anim .m-body { transform-origin: 60px 112px; animation: gas-idle 5.4s ease-in-out infinite; }
+.mascot.anim .m-eyes { transform-origin: 60px 55px; animation: gas-blink 5.6s infinite; }
+.mascot.anim .m-look { animation: gas-look 11s ease-in-out infinite; }
+.mascot.anim .m-armL { transform-origin: 16px 68px; animation: gas-armL 4.6s ease-in-out infinite; }
+.mascot.anim .m-armR { transform-origin: 104px 68px; animation: gas-armR 4.6s ease-in-out .9s infinite; }
+.mascot.anim.m-cheer .m-armL, .mascot.anim.m-proud .m-armL { transform-origin: 17px 62px; }
+.mascot.anim.m-cheer .m-armR, .mascot.anim.m-proud .m-armR { transform-origin: 103px 62px; }
+.mascot.anim .m-sprout { transform-origin: 60px 15px; animation: gas-sway2 4s ease-in-out infinite; }
+.mascot.anim.m-sleep .m-look, .mascot.anim.m-sleep .m-armL, .mascot.anim.m-sleep .m-armR { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mascot.anim .m-body { animation: gas-idle-soft 6s ease-in-out infinite; }
+  .mascot.anim .m-look, .mascot.anim .m-armL, .mascot.anim .m-armR { animation: none; }
+  .mascot.anim .m-sprout { animation-duration: 7s; }
+}
+
+/* модуль с одной проверкой: объяснение и кнопка */
+.jp-mastered { display: grid; gap: 6px; justify-items: center; margin: 22px 8px 4px; padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--c, var(--green)) 11%, transparent); text-align: center; }
+.jp-mastered b { font-size: .98rem; font-weight: 900; }
+.jp-mastered small { color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.jp-mastered button { min-height: 42px; margin-top: 6px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--c, var(--green)); color: #fff; font: inherit; font-weight: 800; box-shadow: 0 3px 0 color-mix(in srgb, var(--c, var(--green)) 60%, #000); cursor: pointer; }
+.jp-mastered button:active { transform: translateY(2px); box-shadow: none; }
+
+/* ───────── Подготовка программы после теста (PlanBuilder) ─────────
+   Прогресс — пять сегментов кольца, каждый заполняется, когда соответствующий этап расчёта реально завершён. */
+.pb { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); background: var(--bg); animation: pb-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.pb.leaving { opacity: 0; transform: translateY(-8px); transition: opacity .4s cubic-bezier(.4, 0, 1, 1), transform .4s cubic-bezier(.4, 0, 1, 1); }
+@keyframes pb-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pb-hero { position: relative; width: 176px; height: 176px; display: grid; place-items: center; }
+.pb-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pb-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+.pb-ring .trk { stroke: var(--line); }
+.pb-ring .fil { transition: stroke-dasharray .8s cubic-bezier(.22, 1, .36, 1), stroke-opacity .25s ease; }
+.pb-globe { position: relative; width: 128px; height: 128px; border-radius: 50%; background: color-mix(in srgb, var(--c) 9%, var(--card)); display: grid; place-items: center; overflow: hidden; transition: background .5s ease; }
+.pb-globe > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--c); stroke-opacity: .16; stroke-width: 1; transition: stroke .5s ease; }
+.pb-gas { position: relative; display: block; animation: pb-lift .6s cubic-bezier(.22, 1, .36, 1); }
+@keyframes pb-lift { 0% { transform: scale(1); } 40% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.pb-ok { position: absolute; right: 14px; bottom: 14px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 0 0 4px var(--bg); animation: pb-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes pb-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.pb-head { display: grid; gap: 6px; justify-items: center; min-height: 84px; text-align: center; }
+.pb-step { color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pb-h { max-width: 20ch; margin: 0; font-size: 1.45rem; font-weight: 900; line-height: 1.2; letter-spacing: -.025em; animation: pb-text .42s cubic-bezier(.22, 1, .36, 1) both; }
+.pb-cap { margin: 0; color: var(--muted); font-size: .95rem; animation: pb-text .42s .08s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes pb-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pb-list { display: grid; gap: 4px; width: min(360px, 100%); margin: 0; padding: 0; list-style: none; }
+.pb-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 14px; opacity: .5; transition: opacity .4s ease, background .4s ease; }
+.pb-row.active { opacity: 1; background: color-mix(in srgb, var(--c) 9%, transparent); }
+.pb-row.done { opacity: 1; }
+.pb-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); transition: background .4s ease, color .4s ease; }
+.pb-row.active .pb-ic, .pb-row.done .pb-ic { background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.pb-tx { display: grid; gap: 1px; min-width: 0; }
+.pb-tx b { font-size: .95rem; font-weight: 800; }
+.pb-tx small { color: var(--muted); font-size: .8rem; font-weight: 600; animation: pb-text .4s cubic-bezier(.22, 1, .36, 1) both; }
+.pb-st { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+.pb-row.done .pb-st { background: var(--c); animation: pb-pop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+.pb-spin { width: 16px; height: 16px; border: 2px solid color-mix(in srgb, var(--c) 25%, transparent); border-top-color: var(--c); border-radius: 50%; animation: pb-rot .8s linear infinite; }
+@keyframes pb-rot { to { transform: rotate(360deg); } }
+.pb-err { display: grid; gap: 10px; width: min(320px, 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .pb, .pb-h, .pb-cap, .pb-gas, .pb-ok, .pb-tx small, .pb-row.done .pb-st { animation: none; }
+  .pb-ring .fil { transition-duration: .01s; }
+  .pb-spin { animation-duration: 2s; }
+}
+
+/* ───────── Урок: шапка, конспект, подсказки ───────── */
+:root:root .lesson .top { gap: 12px; }
+:root:root .lesson .top .chip { height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--muted) 14%, transparent); box-shadow: none; }
+:root:root .lesson .top .chip.heart { background: color-mix(in srgb, #ef4444 12%, transparent); color: #ef4444; }
+:root:root .lesson .top .bar { height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); box-shadow: none; }
+:root:root .lesson .top .bar i { border-radius: 99px; transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+:root:root .reader h1 { margin: 10px 0 14px; font-size: 1.7rem; font-weight: 900; letter-spacing: -.025em; line-height: 1.15; }
+:root:root .reader .text { font-size: 1.04rem; line-height: 1.65; }
+:root:root .reader .qimg { margin: 6px 0 18px; padding: 14px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--blue, #1cb0f6) 9%, var(--card)); box-shadow: none; }
+:root:root .reader .rd-say { gap: 10px; margin-top: 22px; }
+:root:root .reader .rd-say .mascot { flex: none; }
+:root:root .reader .rd-say .bubble { border: 0; border-radius: 20px; background: color-mix(in srgb, var(--green) 12%, transparent); box-shadow: none; }
+:root:root .reader .rd-say .bubble::before, :root:root .reader .rd-say .bubble::after { display: none; }
+:root:root .reader .rd-say .bubble small { color: var(--green-d); letter-spacing: .06em; }
+:root[data-theme='dark'] .reader .rd-say .bubble small { color: var(--green); }
+:root:root .reader .rd-fact, :root:root .reader .rd-goal, :root:root .reader .rd-example { border: 0; border-radius: 18px; background: color-mix(in srgb, var(--muted) 11%, transparent); box-shadow: none; }
+:root:root .reader .rd-dots { margin: 22px 0 14px; }

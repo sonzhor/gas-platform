@@ -1,0 +1,18 @@
+/* Tailwind для новых компонентов. Чтобы не задеть существующие стили:
+   — без preflight (сброса стилей);
+   — все классы с приставкой tw: (tw:flex, tw:gap-2);
+   — сканируется только папка components.
+   Старые стили не лежат в слоях, поэтому при конфликте побеждают они. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(tw) source(none);
+@source '../components';
+
+/* Цвета Tailwind = токены GAS, поэтому тёмная тема работает сама: tw:bg-card, tw:text-muted */
+@theme inline {
+  --color-gas: var(--green);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+}

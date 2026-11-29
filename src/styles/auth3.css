@@ -1,0 +1,35 @@
+/* Вход и регистрация: шаги, код восстановления, состояния полей. Поверх v2.css, без новых цветов. */
+.au-steps { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 360px; margin: 0 auto 18px; }
+.au-steps span { flex: 1; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; font-size: .78rem; font-weight: 800; color: var(--muted); border-bottom: 3px solid color-mix(in srgb, var(--muted) 18%, transparent); transition: color .3s, border-color .3s; }
+.au-steps i { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; font-style: normal; font-size: .72rem; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.au-steps span.on { color: var(--text); border-color: var(--green); }
+.au-steps span.on i { background: var(--green); color: #fff; }
+.au-steps span.done { color: var(--green-d, var(--green)); border-color: var(--green); }
+.au-steps span.done i { background: var(--green-l); color: var(--green-d, var(--green)); }
+
+/* поле кода восстановления: моноширинно, с разрядкой */
+:root:root .app.auth .au-form .au-in input.au-code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 1.08rem; font-weight: 700; letter-spacing: .14em; text-align: center; }
+
+/* состояния полей */
+:root:root .app.auth .au-form .au-in input:hover:not(:focus):not(:disabled) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 40%, var(--line)); }
+:root:root .app.auth .au-form .au-in input:disabled { opacity: .6; cursor: not-allowed; }
+.au-field:has(.hintline.bad) .au-in input { box-shadow: inset 0 0 0 1.5px var(--red) !important; }
+.au-field .hintline { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: .76rem; line-height: 1.35; color: var(--muted); }
+.au-field .hintline.ok { color: var(--green-d, var(--green)); }
+.au-field .hintline.bad { color: var(--red); }
+
+/* кнопки: единые состояния */
+:root:root .app.auth .au-form .btn { min-height: 52px; border-radius: 16px; transition: transform .15s, box-shadow .15s, opacity .2s; }
+:root:root .app.auth .au-form .btn:disabled { opacity: .65; cursor: progress; }
+:root:root .app.auth .au-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 36px; padding: 6px 10px 6px 6px; border-radius: 10px; font-weight: 800; color: var(--muted); }
+:root:root .app.auth .au-back:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); color: var(--text); }
+:root:root .app.auth .link { border-radius: 8px; }
+:root:root .app.auth .link:focus-visible, :root:root .app.auth .au-back:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .au-steps span { transition: none; } }
+
+/* шапка: Гас и логотип в строку, подзаголовок отдельной строкой под ними; Гас не сжимается */
+:root:root .app.auth .au-brand { flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; }
+:root:root .app.auth .au-brand .logo { flex: none; }
+:root:root .app.auth .au-brand .logo .mascot { width: 64px; height: 64px; }
+:root:root .app.auth .au-tagline { flex: 1 0 100%; max-width: 340px; margin: 4px auto 0; text-align: center; font-size: .86rem; line-height: 1.5; color: var(--muted); }

@@ -1,0 +1,182 @@
+/* Карта уроков: мультяшные «миры» с изометрическими плитками. Подключается после остальных слоёв. */
+.world { --g1: #5aa848; --g2: #52a041; position: relative; background: var(--g1); isolation: isolate; overflow: hidden; margin: 12px 0 0; padding: 20px 0 48px; border-radius: 30px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06), 0 14px 30px -18px rgba(16, 40, 30, .45); }
+.w-ground { position: absolute; inset: 0; z-index: -2; background: var(--g2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 50'%3E%3Cpath d='M44 0 88 25 44 50 0 25z'/%3E%3C/svg%3E") 0 0 / 88px 50px repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 50'%3E%3Cpath d='M44 0 88 25 44 50 0 25z'/%3E%3C/svg%3E") 0 0 / 88px 50px repeat; }
+.world::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .22), transparent 60%), linear-gradient(to bottom, transparent 70%, rgba(0, 0, 0, .08)); }
+.world[data-world='space'] { --g1: #24326f; --g2: #283a7d; }
+.world[data-world='space']::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .8; background-image: radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 78% 9%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 40% 42%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 88% 56%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 22% 74%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 64% 88%, #fff 50%, transparent 52%); background-size: 100% 520px; }
+.world[data-world='map'] { --g1: #f3e3bb; --g2: #ecd8a8; }
+.world[data-world='mountains'] { --g1: #93c56c; --g2: #88bb61; }
+.world[data-world='ocean'] { --g1: #4fb2ee; --g2: #46a8e6; }
+.world[data-world='sky'] { --g1: #b6e2f8; --g2: #a9dbf5; }
+.world[data-world='forest'] { --g1: #5aa848; --g2: #52a041; }
+.world[data-world='volcano'] { --g1: #6e4d3c; --g2: #654536; }
+.world[data-world='city'] { --g1: #a9d58c; --g2: #9fcd81; }
+.world[data-world='eco'] { --g1: #7dcb6a; --g2: #73c260; }
+.world[data-world='steppe'] { --g1: #ead27e; --g2: #e2c871; }
+.world[data-world='summit'] { --g1: #6f61cf; --g2: #685ac6; }
+:root[data-theme='dark'] .world { filter: brightness(.86) saturate(.95); }
+
+:root:root:root .world .jp-track { padding: 6px 0 24px; }
+:root:root:root .world .jp-node { margin-bottom: 34px; }
+
+/* изометрическая плитка: верхняя грань + боковая «толщина» */
+:root:root:root .world .jp-ring { width: 100px; height: 72px; border-radius: 0; }
+:root:root:root .world .jp-ring::before { display: none; }
+:root:root:root .world .jp-disc { --t1: #d99c5c; --t2: #a86a3a; position: relative; isolation: isolate; width: 96px; height: 64px; border-radius: 0; background: none; outline: 0; box-shadow: none; color: #fff; }
+.world .jp-disc::before, .world .jp-disc::after { content: ''; position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; border-radius: 14px; transform: translate(-50%, -50%) scaleY(.58) rotate(45deg); }
+.world .jp-disc::before { z-index: -1; background: var(--t1); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .28), inset -8px -8px 0 rgba(0, 0, 0, .06); }
+.world .jp-disc::after { z-index: -2; top: calc(50% + 10px); background: var(--t2); }
+.world .jp-hit { filter: drop-shadow(0 9px 5px rgba(0, 0, 0, .2)); }
+.world .jp-disc svg, .world .w-num { transform: translateY(-3px); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
+.w-num { font-size: 1.35rem; font-weight: 900; line-height: 1; }
+:root:root:root .world .jp-node.open .jp-disc.read { --t1: #5cc0f5; --t2: #2f8fc9; color: #fff; }
+:root:root:root .world .jp-node.open .jp-disc.test { --t1: #b48cf2; --t2: #8659d6; color: #fff; }
+:root:root:root .world .jp-node.open .jp-disc { color: #fff; }
+:root:root:root .world .jp-node.done .jp-disc { --t1: #62cf5a; --t2: #3e9b39; color: #fff; background: none; box-shadow: none; }
+:root:root:root .world .jp-node.cur .jp-disc { --t1: #ffd44d; --t2: #dca214; color: #7a4a00; width: 104px; height: 70px; background: none; box-shadow: none; }
+.world .jp-node.cur .jp-disc::before, .world .jp-node.cur .jp-disc::after { width: 72px; height: 72px; }
+:root:root:root .world .jp-node.lock .jp-disc { --t1: #d3dae0; --t2: #a9b4be; color: #7f8b96; background: none; box-shadow: none; }
+:root:root:root .world .jp-hit:is(:active, [data-pressed]) .jp-disc { transform: translateY(6px); box-shadow: none; }
+.world .jp-hit:is(:active, [data-pressed]) .jp-disc::after { top: calc(50% + 4px); }
+/* у текущей плитки: мягкое свечение-ромб вместо круга */
+:root:root:root .world .jp-node.cur .jp-hit::before { display: none; }
+.world .jp-node.cur .jp-ring::after { content: ''; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; border-radius: 18px; border: 3px solid rgba(255, 255, 255, .85); transform: translate(-50%, -50%) scaleY(.58) rotate(45deg); pointer-events: none; }
+
+/* подписи — белые таблички, читаются на любой местности */
+:root:root:root .world .jp-cap b { padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, .94); color: #0f2a3d; box-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
+:root:root:root .world .jp-cap small { color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+:root:root:root .world .jp-node.lock .jp-cap { opacity: .7; }
+:root:root:root .world .jp-pill { top: -16px; }
+
+/* заголовок главы — табличка-указатель */
+:root:root:root .world .jp-chap-label { margin: 22px 0 22px; padding: 0 14px; }
+:root:root:root .world .jp-chap-label::before, :root:root:root .world .jp-chap-label::after { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .75) 0 8px, transparent 8px 14px); height: 3px; }
+:root:root:root .world .jp-chap-label b { padding: 7px 14px; border-radius: 12px; background: #fff; color: #0f2a3d; font-size: .74rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 3px 0 rgba(0, 0, 0, .14); }
+
+/* декорации */
+.w-deco { position: absolute; top: -10px; z-index: 0; width: 84px; height: 84px; pointer-events: none; }
+.w-deco.big { width: 104px; height: 104px; top: -22px; }
+.w-deco.l { left: calc(50% - 172px); }
+.w-deco.r { left: calc(50% + 84px); }
+.w-deco.big.l { left: calc(50% - 186px); }
+.w-deco svg { width: 100%; height: 100%; overflow: visible; }
+.jp-node.lock .w-deco { opacity: .55; filter: saturate(.5); }
+@media (max-width: 380px) { .w-deco { width: 70px; height: 70px; } .w-deco.big { width: 84px; height: 84px; } .w-deco.l, .w-deco.big.l { left: calc(50% - 150px); } }
+
+/* Гас стоит у текущего шага */
+.w-gas { position: absolute; top: -18px; left: calc(50% + 44px); width: 64px; height: 64px; z-index: 3; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .22)); }
+
+/* закрытая часть пути — под облаками */
+:root:root:root .world .jp-node.lock { filter: saturate(.55); }
+.world .jp-node.lock .jp-hit::after { content: ''; position: absolute; left: -46px; right: -46px; top: -14px; bottom: -18px; z-index: 2; pointer-events: none; opacity: .82;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='50' cy='60' r='26'/%3E%3Ccircle cx='92' cy='44' r='34'/%3E%3Ccircle cx='140' cy='58' r='28'/%3E%3Crect x='30' y='60' width='140' height='26' rx='13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.w-fog { position: relative; z-index: 4; width: 100%; height: 0; pointer-events: none; }
+.w-fog > div { position: absolute; left: 50%; top: -14px; width: 1600px; height: 6000px; margin-left: -800px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80'%3E%3Cg fill='%23f6fbff'%3E%3Ccircle cx='30' cy='52' r='26'/%3E%3Ccircle cx='76' cy='38' r='34'/%3E%3Ccircle cx='128' cy='50' r='28'/%3E%3Ccircle cx='172' cy='40' r='30'/%3E%3Crect x='0' y='52' width='200' height='28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 80px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'%3E%3Cg fill='%23ffffff' opacity='.75'%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Ccircle cx='62' cy='32' r='22'/%3E%3Ccircle cx='86' cy='42' r='16'/%3E%3Crect x='30' y='40' width='64' height='14' rx='7'/%3E%3Ccircle cx='160' cy='112' r='20'/%3E%3Ccircle cx='186' cy='102' r='26'/%3E%3Ccircle cx='212' cy='114' r='18'/%3E%3Crect x='146' y='112' width='78' height='16' rx='8'/%3E%3C/g%3E%3C/svg%3E") 0 90px / 240px 160px repeat,
+    linear-gradient(to bottom, transparent 60px, rgba(232, 242, 250, .94) 60px); }
+:root[data-theme='dark'] .w-fog > div { opacity: .92; }
+
+/* оживление сцены */
+.w-deco :is(.w-bob, .w-sway, .w-spin, .w-twinkle, .w-drift, .w-jump, .w-smoke, .w-flame, .w-glow, .w-wave, .w-soar, .w-spout) { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .w-bob { animation: w-bob 3.2s ease-in-out infinite; }
+  .w-sway { animation: w-sway 3.6s ease-in-out infinite; }
+  .w-spin { animation: w-spin 9s linear infinite; }
+  .w-twinkle { animation: w-twinkle 2.4s ease-in-out infinite; }
+  .w-drift { animation: w-drift 6s ease-in-out infinite alternate; }
+  .w-jump { animation: w-jump 3s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .w-smoke { animation: w-smoke 4s ease-in infinite; }
+  .w-flame { animation: w-flame .3s ease-in-out infinite alternate; transform-origin: top; }
+  .w-glow { animation: w-glow 2s ease-in-out infinite; }
+  .w-wave { animation: w-wave 1.6s ease-in-out infinite; transform-origin: left center; }
+  .w-soar { animation: w-soar 5s ease-in-out infinite; }
+  .w-spout { animation: w-glow 1.8s ease-in-out infinite; }
+  .w-fog > div { animation: w-fogdrift 14s ease-in-out infinite alternate; }
+  .w-gas { animation: w-float 2.8s ease-in-out infinite; }
+  .world .jp-node.cur .jp-ring::after { animation: w-pulse 2.2s ease-out infinite; }
+}
+@keyframes w-bob { 50% { transform: translateY(-4px); } }
+@keyframes w-sway { 50% { transform: rotate(5deg); } }
+@keyframes w-spin { to { transform: rotate(360deg); } }
+@keyframes w-twinkle { 50% { opacity: .45; transform: scale(.82); } }
+@keyframes w-drift { to { transform: translateX(10px); } }
+@keyframes w-jump { 0%, 55%, 100% { transform: translateY(14px) rotate(20deg); opacity: 0; } 65% { opacity: 1; } 78% { transform: translateY(-8px) rotate(-10deg); opacity: 1; } 92% { transform: translateY(10px) rotate(-30deg); opacity: 0; } }
+@keyframes w-smoke { 0% { transform: translateY(6px) scale(.7); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-14px) scale(1.2); opacity: 0; } }
+@keyframes w-flame { to { transform: scaleY(1.35); } }
+@keyframes w-glow { 50% { opacity: .45; } }
+@keyframes w-wave { 50% { transform: skewY(-6deg) scaleX(.94); } }
+@keyframes w-soar { 50% { transform: translate(8px, -6px) rotate(-4deg); } }
+@keyframes w-pulse { 0% { opacity: .9; transform: translate(-50%, -50%) scaleY(.58) rotate(45deg) scale(.9); } 100% { opacity: 0; transform: translate(-50%, -50%) scaleY(.58) rotate(45deg) scale(1.35); } }
+@keyframes w-float { 50% { transform: translateY(-6px); } }
+.w-gas > svg { width: 64px !important; height: 64px !important; max-width: none; }
+@keyframes w-fogdrift { to { background-position: 60px 0, 40px 90px, 0 0; } }
+:root:root:root .world .lp-pop { z-index: 6; }
+.w-deco [style*="transform-origin"] { transform-box: view-box; }
+
+/* блик по текущей плитке и искорки у пройденных */
+.world .jp-node.cur .jp-disc::before { background: var(--t1); }
+.world .jp-node.done .jp-ring::before { content: '✦'; display: block; position: absolute; right: 4px; top: 0; z-index: 3; color: #fff7b0; font-size: 14px; text-shadow: 0 0 6px rgba(255, 220, 90, .9); background: none; inset: auto 6px auto auto; width: auto; height: auto; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .world .jp-node.cur .jp-disc::before { animation: w-glint 3.2s ease-in-out infinite; }
+  .world .jp-node.done .jp-ring::before { animation: w-twinkle 2.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.37s); }
+  .world .jp-node { animation: w-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(min(var(--i, 0), 10) * 45ms); }
+}
+@keyframes w-glint { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@keyframes w-pop { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+
+/* ───── Детализация: земля, горизонт, тропинка, мелочи, живность ───── */
+/* мелкие травинки и камешки по всей земле */
+.w-detail { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 160'%3E%3Cg fill='%23000' opacity='.12'%3E%3Cpath d='M20 40 q2 -10 4 0 q2 -12 4 0 q2 -9 4 0z'/%3E%3Cpath d='M120 100 q2 -10 4 0 q2 -12 4 0 q2 -9 4 0z'/%3E%3Cellipse cx='150' cy='30' rx='5' ry='3'/%3E%3Cellipse cx='60' cy='130' rx='4' ry='2.5'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.28'%3E%3Ccircle cx='90' cy='60' r='2'/%3E%3Ccircle cx='30' cy='100' r='1.6'/%3E%3Ccircle cx='160' cy='140' r='1.8'/%3E%3Cpath d='M100 20 q2 -8 4 0 q2 -9 4 0z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 160px; }
+.world[data-world='space'] .w-detail, .world[data-world='ocean'] .w-detail, .world[data-world='sky'] .w-detail { opacity: .3; }
+/* силуэт холмов на горизонте сверху */
+.w-horizon { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--g2) 72%, #0b2a1a);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H400 V30 Q360 52 320 34 Q280 16 240 38 Q200 58 160 32 Q120 10 80 36 Q40 56 0 30Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 64' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H400 V30 Q360 52 320 34 Q280 16 240 38 Q200 58 160 32 Q120 10 80 36 Q40 56 0 30Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; opacity: .55; }
+.world[data-world='sky'] .w-horizon, .world[data-world='ocean'] .w-horizon { background: #fff; opacity: .5; }
+:root:root:root .world .jp-track { padding-top: 34px; }
+
+/* тропинка из камешков к следующей плитке */
+.w-steps { --dx: calc((sin((var(--i, 0) + 1) * 1.05rad) - sin(var(--i, 0) * 1.05rad)) * var(--amp)); position: absolute; left: 50%; top: 100%; width: 0; height: 34px; z-index: 0; pointer-events: none; }
+.w-steps i { position: absolute; width: 14px; height: 8px; margin: -4px 0 0 -7px; border-radius: 50%; background: rgba(255, 255, 255, .6); box-shadow: 0 2px 0 rgba(0, 0, 0, .14); }
+.w-steps i:nth-child(1) { left: calc(var(--dx) * .2); top: 18%; }
+.w-steps i:nth-child(2) { left: calc(var(--dx) * .5); top: 50%; width: 12px; }
+.w-steps i:nth-child(3) { left: calc(var(--dx) * .8); top: 82%; }
+.world[data-world='space'] .w-steps i, .world[data-world='summit'] .w-steps i { background: rgba(255, 246, 176, .7); box-shadow: 0 0 6px rgba(255, 236, 140, .6); }
+.world[data-world='ocean'] .w-steps i { background: #f1d58f; }
+.world[data-world='volcano'] .w-steps i { background: #a07a62; }
+.jp-node.lock .w-steps { opacity: .4; }
+
+/* мелкие детали с другой стороны тропы */
+.w-fill { position: absolute; top: 34px; z-index: 0; width: 34px; height: 34px; pointer-events: none; }
+.w-fill.l { left: calc(50% - 128px); }
+.w-fill.r { left: calc(50% + 96px); }
+.w-fill svg { width: 100%; height: 100%; overflow: visible; }
+.jp-node.lock .w-fill { opacity: .5; }
+
+/* живность пролетает над сценой */
+.w-amb { position: absolute; left: -60px; top: calc(14% + var(--n) * 31%); z-index: 3; width: 44px; height: 26px; pointer-events: none; opacity: 0; }
+.w-amb svg { width: 100%; height: 100%; }
+.w-amb.a-ember { left: auto; top: auto; bottom: 0; width: 12px; height: 12px; }
+.w-amb.a-ember:nth-of-type(odd) { left: 22%; } .w-amb.a-ember:nth-of-type(even) { left: 74%; }
+.w-flap { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .w-amb { animation: w-fly calc(22s + var(--n) * 7s) linear infinite; animation-delay: calc(var(--n) * -9s); }
+  .w-amb.a-shoot { animation: w-shoot 7s ease-in infinite; animation-delay: calc(var(--n) * -3.3s); }
+  .w-amb.a-butterfly, .w-amb.a-bee { animation: w-flutter calc(18s + var(--n) * 5s) ease-in-out infinite; animation-delay: calc(var(--n) * -6s); }
+  .w-amb.a-ember { animation: w-ember calc(6s + var(--n) * 2s) ease-out infinite; animation-delay: calc(var(--n) * -2s); }
+  .w-flap { animation: w-flap .35s ease-in-out infinite alternate; }
+}
+@keyframes w-fly { 0% { transform: translateX(0); opacity: 0; } 5%, 92% { opacity: .9; } 100% { transform: translateX(calc(100vw + 120px)); opacity: 0; } }
+@keyframes w-shoot { 0%, 70% { transform: translate(0, 0) rotate(18deg); opacity: 0; } 74% { opacity: 1; } 90% { transform: translate(380px, 120px) rotate(18deg); opacity: 0; } 100% { opacity: 0; } }
+@keyframes w-flutter { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; } 25% { transform: translate(25vw, -30px); } 50% { transform: translate(50vw, 20px); } 75% { transform: translate(75vw, -24px); } 94% { opacity: 1; } 100% { transform: translate(calc(100vw + 80px), 0); opacity: 0; } }
+@keyframes w-ember { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-420px) translateX(30px) scale(.3); opacity: 0; } }
+@keyframes w-flap { to { transform: scaleX(.35); } }
+
+/* заголовки глав — деревянные указатели на столбиках */
+:root:root:root .world .jp-chap-label b { position: relative; background: #cf9453; color: #fff; border: 2px solid #8a5a30; box-shadow: 0 3px 0 #6e4524; text-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.world .jp-chap-label b::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -16px; height: 14px; z-index: -1; background: linear-gradient(90deg, #8a5a30 0 8px, transparent 8px calc(100% - 8px), #8a5a30 calc(100% - 8px)); }
+:root[data-contrast='high'] .w-amb, :root[data-calm='on'] .w-amb { display: none; }

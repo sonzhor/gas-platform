@@ -1,0 +1,284 @@
+/* v2: заставка загрузки, вход/регистрация, профиль без фона за аватаром. Подключается последним. */
+
+/* ───────── Заставка ───────── */
+:root:root .app.splash { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 100dvh; overflow: hidden; text-align: center; background: var(--bg); }
+.app.splash svg { animation: none; }
+.sp2-stage { position: relative; display: grid; place-items: center; width: 224px; height: 224px; }
+.sp2-glow { position: absolute; inset: 22%; border-radius: 50%; background: color-mix(in srgb, #2f8fe5 16%, transparent); animation: sp2-breathe 3.2s ease-in-out infinite; }
+.sp2-ripple { position: absolute; inset: 27%; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--green) 55%, transparent); opacity: 0; animation: sp2-ripple 3s cubic-bezier(.2, .6, .3, 1) infinite; }
+.sp2-ripple.d2 { animation-delay: 1.5s; }
+.sp2-ring { position: absolute; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--green) 30%, transparent); }
+.sp2-ring b { position: absolute; border-radius: 50%; }
+.sp2-ring.r1 { inset: 4px; animation: sp2-spin 9s linear infinite; }
+.sp2-ring.r1 b { top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 22%, transparent); }
+.sp2-ring.r2 { inset: 32px; border-style: dashed; border-color: color-mix(in srgb, #2f8fe5 36%, transparent); animation: sp2-spin 14s linear infinite reverse; }
+.sp2-ring.r2 b { bottom: -4.5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; background: #2f8fe5; box-shadow: 0 0 0 3px color-mix(in srgb, #2f8fe5 22%, transparent); }
+.sp2-mascot { position: relative; display: grid; place-items: center; animation: sp2-float 3.2s ease-in-out infinite; }
+.sp2-title { display: flex; justify-content: center; margin-top: 10px; animation: sp2-up .7s .1s cubic-bezier(.2, .8, .2, 1) both; }
+.sp2-sub { margin: 8px 0 0; color: var(--muted); font-size: .92rem; font-weight: 600; animation: sp2-up .7s .25s cubic-bezier(.2, .8, .2, 1) both; }
+.sp2-bar { position: relative; width: 132px; height: 5px; margin-top: 28px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); animation: sp2-up .7s .4s cubic-bezier(.2, .8, .2, 1) both; }
+.sp2-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; border-radius: inherit; background: var(--green); animation: sp2-slide 1.5s cubic-bezier(.5, 0, .3, 1) infinite; }
+@keyframes sp2-spin { to { transform: rotate(360deg); } }
+@keyframes sp2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes sp2-breathe { 0%, 100% { transform: scale(.9); opacity: .75; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes sp2-ripple { 0% { transform: scale(.7); opacity: .6; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes sp2-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes sp2-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(230%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp2-glow, .sp2-ripple, .sp2-ring, .sp2-mascot, .sp2-bar i { animation: none; }
+  .sp2-title, .sp2-sub, .sp2-bar { animation: none; }
+  .sp2-ripple { display: none; }
+  .sp2-bar i { width: 100%; }
+}
+
+/* ───────── Вход и регистрация ───────── */
+:root:root .app.auth.au { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+.au-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 40px 0 20px; }
+:root:root .app.auth .au-brand .logo { margin: 0; }
+:root:root .app.auth .au-brand h1.wordmark { margin: 0; }
+:root:root .app.auth .au-tabs { margin-bottom: 20px; }
+.au-head { margin-bottom: 16px; }
+.au-head h2 { font-size: 1.35rem; }
+:root:root .app.auth .au-form { gap: 12px; }
+:root:root .app.auth .au-form .au-in input { background: color-mix(in srgb, var(--muted) 6%, var(--card)); border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow .18s, background .18s; }
+:root:root .app.auth .au-form .au-in input:focus { background: var(--card); border-color: transparent; box-shadow: inset 0 0 0 2px var(--green), 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+:root:root .app.auth .au-form .au-field { gap: 7px; color: var(--soft); font-size: .8rem; }
+:root:root .app.auth .au-form .btn { margin-top: 6px; }
+.au-forgot { display: flex; justify-content: flex-end; margin: -4px 0 0; }
+.au-forgot .link, .au-form > .link { color: var(--green-d, var(--green)); font-size: .86rem; font-weight: 800; }
+:root[data-theme='dark'] .au-forgot .link { color: var(--green); }
+:root:root .app.auth p.au-err { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--red) 10%, transparent); text-align: left; animation: au-shake .38s; }
+.au-err svg { flex: none; }
+@keyframes au-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.au-avatar { position: relative; justify-self: center; display: block; margin: 0 auto 2px; padding: 0; border-radius: 50%; line-height: 0; }
+.au-avatar:active { transform: scale(.96); }
+.au-shuffle { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--card); color: var(--text); box-shadow: 0 0 0 3px var(--bg), 0 1px 4px rgba(0, 0, 0, .18); }
+:root:root .app.auth .au-form .au-back { display: inline-flex; align-items: center; gap: 4px; width: auto; justify-self: start; padding: 2px 8px 2px 0; border: 0; background: none; color: var(--muted); font-size: .9rem; font-weight: 800; }
+:root:root .app.auth .au-form .au-in input { padding: 14px 16px; }
+:root:root .app.auth .au-form .au-in.pass input { padding-right: 48px; }
+:root:root .app.auth .au-form .au-in:has(.au-st) input { padding-right: 44px; }
+:root:root .app.auth .meter { margin-top: 2px; }
+:root:root .app.auth .meter i { height: 3px; }
+:root:root .app.auth .meter small { flex: none; font-size: .74rem; font-weight: 700; color: var(--muted); }
+.au-spin.on-btn { display: inline-block; border-color: rgba(255, 255, 255, .35); border-top-color: #fff; }
+:root:root .app.auth .note { margin-top: 18px; }
+@media (max-height: 740px) { :root:root .app.auth .au-head .text { display: none; } .au-brand { margin: 36px 0 14px; } }
+
+/* ───────── Профиль: без цветного фона за аватаром ───────── */
+:root:root:root:root .profile-hero.pf2 { padding-top: 22px; }
+:root:root:root:root .profile-hero.pf2 .profile-id { margin-top: 0; }
+:root:root:root:root .profile-hero.pf2 .profile-avatar-btn .avatar { box-shadow: none; border: 0; }
+.profile-hero.pf2 .pf2-banner { display: none; }
+
+/* ───────── Выбор страны ───────── */
+.cp-field { display: grid; gap: 6px; }
+.cp-label { font-weight: 700; font-size: .88rem; }
+.cp-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); text-align: left; transition: box-shadow .18s, transform .1s; }
+.cp-btn:active { transform: scale(.985); }
+@media (hover: hover) { .cp-btn:hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 55%, var(--line)); } }
+.cp-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--green), 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.cp-mark { flex: none; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--k); font-size: 1.05rem; font-weight: 900; }
+.cp-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.cp-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 800; color: var(--text); }
+.cp-btn:not(.has) .cp-txt b { color: var(--muted); font-weight: 700; }
+.cp-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.cp-chev { flex: none; color: var(--muted); transform: rotate(90deg); }
+.cp-sheet { display: flex; flex-direction: column; max-height: 88dvh; }
+.cp-top { position: sticky; top: 0; z-index: 2; display: grid; gap: 12px; padding: 20px 18px 12px; background: var(--card); }
+.cp-top h2 { margin: 0; padding-right: 44px; font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+.cp-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px 0 14px; border-radius: 14px; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+.cp-search:focus-within { background: var(--card); box-shadow: inset 0 0 0 2px var(--green), 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.cp-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text); }
+.cp-search button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 20%, transparent); color: var(--text); }
+.cp-list { display: grid; gap: 2px; padding: 0 10px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.cp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; text-align: left; transition: background .12s; }
+.cp-row:active { background: color-mix(in srgb, var(--muted) 14%, transparent); }
+@media (hover: hover) { .cp-row:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); } }
+.cp-row.on { background: color-mix(in srgb, var(--green) 12%, transparent); }
+.cp-ok { flex: none; color: var(--green); }
+.cp-none { margin: 24px 0; text-align: center; color: var(--muted); font-weight: 700; }
+/* окно выбора открывается поверх страницы редактора (.subpage, z-index 900) */
+.overlay:has(.cp-sheet) { z-index: 950; }
+.overlay:has(.cp-sheet) .close { z-index: 5; top: 14px; right: 14px; }
+
+/* ───────── Профиль: тихая статистика и компактный уровень ───────── */
+.pf-quiet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.pf-quiet div { display: grid; gap: 2px; justify-items: center; min-width: 0; }
+.pf-quiet b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pf-quiet small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+:root:root .profile-level.pl2 { display: block; padding: 14px 16px; }
+:root:root .profile-level.pl2 .pl-top { margin-bottom: 8px; }
+:root:root .plink.plink2 { background: var(--card); border: 1.5px solid var(--line); }
+:root:root .plink.plink2.on { background: color-mix(in srgb, #f59e0b 8%, var(--card)); border-color: color-mix(in srgb, #f59e0b 28%, var(--line)); }
+:root:root .app.auth .au-head { margin: 4px 0 8px; }
+
+/* ───────── Конструктор аватара ───────── */
+
+/* ───────── Без градиентов: приложение плоское (2D) ───────── */
+
+/* ───────── Pro: компактные кнопки выбора тарифа ───────── */
+:root:root:root .pro-foot .plans { gap: 8px; }
+:root:root:root .pro-foot .plans button { min-height: 0; padding: 8px 12px; gap: 0; border-width: 1.5px; border-radius: 12px; line-height: 1.25; }
+:root:root:root .pro-foot .plans button small { font-size: .68rem; letter-spacing: .03em; }
+:root:root:root .pro-foot .plans button b { font-size: .98rem; }
+:root:root:root .pro-foot .plans button em { font-size: .66rem; }
+:root:root:root .pro-foot .plans button:not(.on)::before { top: 9px; right: 9px; width: 14px; height: 14px; }
+:root:root:root .pro-modal .plans button svg { top: 9px; right: 9px; width: 14px; height: 14px; }
+:root:root:root .pro-foot .plans button.on { box-shadow: none; }
+
+/* ───────── Pro: цифры и шаги без «плавающих» карточек ───────── */
+:root:root:root:root .pro-modal .pro-hero { padding-bottom: 24px; }
+:root:root:root:root .pro-modal .pro-stats { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+:root:root:root:root .pro-modal .pro-stats span, :root:root:root:root .pro-modal .pro-stats span + span { align-content: start; gap: 3px; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .74rem; font-weight: 700; line-height: 1.25; }
+:root:root:root:root .pro-modal .pro-stats span + span { border-left: 1px solid var(--line); }
+:root:root:root:root .pro-modal .pro-stats svg { display: none; }
+:root:root:root:root .pro-modal .pro-stats b { color: var(--pm-ink, #b45309); font-size: 1.7rem; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
+
+:root:root:root:root .pro-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 18px 0 6px; padding: 0; list-style: none; }
+:root:root:root:root .pro-steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 0 4px; border-radius: 0; background: none; text-align: center; }
+:root:root:root:root .pro-steps li::before { display: none; content: none; }
+:root:root:root:root .pro-steps li:not(:last-child)::after { content: ''; display: block; position: absolute; top: 13px; left: calc(50% + 20px); width: calc(100% - 40px); height: 2px; border-radius: 2px; background: color-mix(in srgb, #f59e0b 40%, var(--line)); }
+:root:root:root:root .pro-steps i { margin-bottom: 6px; }
+:root:root:root:root .pro-steps b { font-size: .9rem; font-weight: 800; }
+:root:root:root:root .pro-steps small { font-size: .74rem; font-weight: 600; line-height: 1.25; }
+
+/* значок страны: плоский флаг без плитки; контур по форме флага — чтобы светлые флаги не терялись на фоне */
+.cp-mark.flag { background: none; }
+.cp-mark.flag img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 .6px rgba(0, 0, 0, .5)); -webkit-user-drag: none; user-select: none; }
+:root[data-theme='dark'] .cp-mark.flag img { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .45)); }
+
+/* ───────── Редактор профиля: аватар отдельным блоком ───────── */
+.ep-avatar { display: grid; justify-items: center; gap: 10px; padding: 8px 0 6px; }
+.ep-av { position: relative; display: block; padding: 0; border-radius: 50%; line-height: 0; }
+.ep-av:active { transform: scale(.97); }
+.ep-pen { position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 0 0 3px var(--bg); }
+.ep-av-btn { min-height: 38px; padding: 0 18px; border-radius: 99px; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); font-size: .9rem; font-weight: 800; }
+:root[data-theme='dark'] .ep-av-btn { color: color-mix(in srgb, var(--green) 70%, #fff); }
+.ep-av-btn:active { transform: scale(.97); }
+.av-top { padding: 20px 18px 4px; }
+.av-top h2 { margin: 0; padding-right: 44px; font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+.av-foot { flex: none; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+.overlay:has(.av-sheet) { z-index: 950; }
+.overlay:has(.av-sheet) .close { z-index: 5; top: 14px; right: 14px; }
+
+/* ───────── Pro: интерактивная задача и список тренажёров ───────── */
+.pro-try li { padding: 0; }
+.pro-try li button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; border-radius: inherit; text-align: left; font: inherit; color: inherit; }
+.pro-try li button:not(:disabled):active { transform: scale(.985); }
+.pro-try li button:disabled { cursor: default; opacity: 1; }
+.pro-try li.bad { background: color-mix(in srgb, var(--red) 14%, var(--card)); color: var(--red); font-weight: 800; }
+.pro-try .hint { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.pro-try p b { color: var(--text); }
+.pro-prev { display: grid; margin: 0 0 8px; padding: 0; list-style: none; }
+.pro-prev li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pro-prev li:first-child { border-top: 0; }
+.pro-prev .pp-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pro-prev .tile { flex: none; }
+.pro-prev b { font-size: .95rem; font-weight: 800; }
+.pro-prev small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.pro-prev > li > svg:last-child { flex: none; color: var(--muted); }
+
+/* ───────── Pro: возможности списком (5 штук в сетке 2×N оставляли «сироту»), крестик не сливается с текстом ───────── */
+:root:root:root:root .pro-modal .features { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 8px; padding: 0; }
+:root:root:root:root .pro-modal .features li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+:root:root:root:root .pro-modal .features li:first-child { border-top: 0; }
+:root:root:root:root .pro-modal .features li > :first-child { grid-row: 1 / 3; align-self: start; }
+:root:root:root:root .pro-modal .features li b { align-self: end; font-size: .98rem; font-weight: 800; }
+:root:root:root:root .pro-modal .features li small { grid-column: 2; font-size: .84rem; font-weight: 600; line-height: 1.35; color: var(--muted); }
+:root:root:root .sheet.tall:has(.pro-modal) .close { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+
+/* ───────── Итог урока, блица и дуэли: воздух сверху и по краям, объёмная кнопка не обрезается ───────── */
+/* .result имеет overflow: hidden — без отступа снизу 4-пиксельный «пол» кнопки (box-shadow) обрезался, и кнопка выглядела плоской */
+.lesson .result { padding: calc(40px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+/* ───────── Pro-статистика: кольцо точности и плитки ───────── */
+/* подпись «точность» пряталась под белым кругом, а «61%» уезжало вверх из-за двух строк сетки */
+:root:root .ps-ring { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 108px; height: 108px; }
+:root:root .ps-ring::before { inset: 10px; }
+:root:root .ps-ring b { position: relative; font-size: 1.55rem; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+:root:root .ps-ring small { position: relative; font-size: .7rem; line-height: 1; }
+/* общий стиль .xt принудительно ставил 4 колонки, и три плитки занимали только три четверти ширины */
+:root:root .xt.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ───────── Друзья: сортировка ───────── */
+.fr-sort { align-items: center; }
+.fr-sort-l { flex: none; padding-right: 2px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.fc-on-m { padding: 1px 8px; border-radius: 99px; background: var(--green-l); color: var(--green-d); }
+.fc-stats .fc-on-m b { color: inherit; }
+:root[data-theme='dark'] .fc-on-m { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+
+/* ───────── Чужой профиль: настоящие кнопки сайта вместо подчёркнутых ссылок ───────── */
+:root:root:root:root .btn.ghost.warn { --edge-c: color-mix(in srgb, var(--red) 28%, var(--line)); color: var(--red); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--red) 40%, var(--line)), 0 4px 0 var(--edge-c); }
+:root:root:root:root .btn.ghost.warn:is(:active, [data-pressed]):not(:disabled) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--red) 40%, var(--line)), 0 0 0 var(--edge-c); }
+@media (hover: hover) { :root:root:root:root .btn.ghost.warn:not(:disabled):hover { background: color-mix(in srgb, var(--red) 8%, var(--card)); } }
+.pp-act { gap: 12px; }
+.pp-sent { gap: 12px; }
+.pp-foot { display: grid; justify-items: center; width: 100%; max-width: 340px; margin: 16px auto 8px; }
+.pp-foot .btn, .pp-foot .duo, .pp-sent .duo { width: 100%; margin-top: 0; }
+:root:root .pp-act > .btn, :root:root .pp-act > .duo, :root:root .pp-sent { width: 100%; min-width: 0; max-width: 340px; }
+.pi-wk > div { grid-template-columns: 8.8rem 1fr auto; }
+.pp-sent .duo .btn, .pp-foot .duo .btn { text-align: center; line-height: 1.2; }
+/* подпись сортировки — отдельной строкой, чтобы все четыре чипа помещались */
+.fr-sort { flex-wrap: wrap; overflow: visible; }
+.fr-sort-l { flex-basis: 100%; padding: 0 2px 2px; }
+
+/* ───────── Дуэли: приглашение — две понятные кнопки, а не крестик ───────── */
+.dl-card.hot { flex-wrap: wrap; }
+.dl-card.hot .who { flex: 1 1 100%; }
+.dl-card.hot .acts { flex: 1 1 100%; gap: 10px; }
+.dl-card.hot .acts .btn { flex: 1; min-height: 46px; }
+.dl-card .acts .btn.sm { min-height: 38px; padding: 0 16px; }
+
+/* ───────── Конструктор аватара ───────── */
+:root { --ab-n: #e7eee8; }
+:root[data-theme='dark'] { --ab-n: #2a3833; }
+.ab { display: grid; gap: 18px; }
+.ab-top { display: flex; align-items: center; gap: 18px; }
+.ab-big { flex: none; width: 128px; height: 128px; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--line); animation: ab-pop .28s cubic-bezier(.2, .9, .3, 1.3); }
+.ab-big svg, .ab-thumb svg { display: block; width: 100%; height: 100%; }
+@keyframes ab-pop { from { transform: scale(.94); } to { transform: none; } }
+.ab-side { flex: 1; display: grid; gap: 10px; min-width: 0; }
+.ab-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: 14px; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green-d); font-size: .95rem; font-weight: 800; }
+:root[data-theme='dark'] .ab-btn:not(.ghost) { color: color-mix(in srgb, var(--green) 70%, #fff); }
+.ab-btn.ghost { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--text); }
+.ab-btn:active:not(:disabled) { transform: scale(.97); }
+.ab-btn:disabled { opacity: .4; }
+.ab-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.ab-tabs button { min-height: 40px; border-radius: 12px; color: var(--muted); font-size: .88rem; font-weight: 800; }
+.ab-tabs button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.ab-sec { display: grid; gap: 10px; }
+.ab-lbl { color: var(--soft); font-size: .8rem; font-weight: 800; }
+.ab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 14px 8px; justify-items: center; }
+.ab-grid.sw { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 14px 8px; }
+.ab-opt { position: relative; width: 62px; height: 62px; padding: 0; border-radius: 50%; background: none; transition: transform .12s; }
+.ab-opt:active { transform: scale(.93); }
+.ab-thumb { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent); }
+.ab-opt.on .ab-thumb { box-shadow: 0 0 0 3px var(--card), 0 0 0 5.5px var(--green); }
+.ab-ck { position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 0 0 2px var(--card); }
+.ab-sw { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); transition: transform .12s; }
+.ab-sw.lt { color: #5b4636; }
+.ab-sw:active { transform: scale(.92); }
+.ab-sw.on { box-shadow: 0 0 0 3px var(--card), 0 0 0 5.5px color-mix(in srgb, var(--c) 60%, #000); }
+@media (prefers-reduced-motion: reduce) { .ab-big { animation: none; } }
+
+/* окно «Аватар»: у .sheet свои отступы и прокрутка — внутри высокий блок давал вторую прокрутку («ползунок» справа). Теперь прокручивается только список вариантов, и без полосы */
+.sheet:has(.av-sheet) { padding: 0; overflow: hidden; }
+.av-sheet { display: flex; flex-direction: column; height: min(86dvh, 760px); }
+.av-body { flex: 1; min-height: 0; padding: 8px 18px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+.av-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ───────── Флаги страны в профиле игрока ───────── */
+.pp2-chip .flag { flex: none; display: block; height: auto; border-radius: 3px; filter: drop-shadow(0 0 .6px rgba(0, 0, 0, .5)); }
+:root[data-theme='dark'] .pp2-chip .flag { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .45)); }
+.pp2-ico.flag { background: none; }
+.pp2-ico .flag { display: block; height: auto; border-radius: 3px; filter: drop-shadow(0 0 .6px rgba(0, 0, 0, .5)); }
+:root[data-theme='dark'] .pp2-ico .flag { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .45)); }
+.dl-card.hot .acts { align-items: stretch; }
+.dl-card.hot .acts .btn { height: 48px; min-height: 48px; margin: 0; }
+
+/* ───────── Вход через Google ───────── */
+.g-wrap { display: grid; justify-items: center; gap: 14px; width: 100%; margin-top: 18px; }
+.g-wrap.off { opacity: .5; pointer-events: none; }
+.g-btn { display: flex; justify-content: center; width: 100%; min-height: 44px; color-scheme: light dark; }
+.au-or { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.au-or::before, .au-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }

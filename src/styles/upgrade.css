@@ -1,0 +1,364 @@
+/* ════════════════════════════════════════════════════════════════════
+   upgrade.css — подключается самым последним.
+   1) Экран результата после теста («Программа готова»)  — .pr-*
+   2) Окно Pro                                            — .pro-modal
+   3) Главный экран «Путь»                                — .hero2, .jp-*
+   Только токены темы (--card, --line, --muted …) → светлая и тёмная тема.
+   ════════════════════════════════════════════════════════════════════ */
+
+@keyframes up-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ───────── 1. Результат теста ───────── */
+:root:root .pl-result.pr2 { max-width: 36rem; gap: 16px; padding: 22px 16px 28px; }
+
+.pr-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 4px; text-align: center; opacity: 0; transform: translateY(12px); transition: opacity .45s var(--ease-out, ease-out), transform .45s var(--ease-out, ease-out); }
+.pr-hero.show { opacity: 1; transform: none; }
+.pr-hero h1 { margin: 6px 0 0; font-size: 1.75rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
+.pr-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 99px; background: color-mix(in srgb, var(--lc, var(--green)) 14%, var(--card)); color: color-mix(in srgb, var(--lc, var(--green)) 78%, var(--text)); font-size: .86rem; font-weight: 800; }
+.pr-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lc, var(--green)); }
+.pr-desc { max-width: 34ch; margin: 0; color: var(--muted); font-size: .92rem; font-weight: 600; line-height: 1.5; }
+
+.pr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; animation: up-in .45s var(--ease-out, ease-out) both; }
+.pr-stat { display: grid; justify-items: center; gap: 2px; padding: 14px 6px 12px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); text-align: center; }
+.pr-stat svg { margin-bottom: 4px; color: var(--green-d, var(--green)); }
+.pr-stat b { font-size: 1.4rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pr-stat small { color: var(--muted); font-size: .74rem; font-weight: 700; }
+.pr-note { margin: -6px 0 0; color: var(--muted); font-size: .84rem; font-weight: 700; text-align: center; }
+
+.pr-card { padding: 16px 16px 14px; border: 1.5px solid var(--line); border-radius: 22px; background: var(--card); animation: up-in .45s var(--ease-out, ease-out) both; }
+.pr-h { margin: 0 0 4px; font-size: 1.02rem; font-weight: 900; letter-spacing: -.01em; }
+
+.pr-skill { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pr-skill:first-child { border-top: 0; }
+.pr-skill-t { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.pr-skill-t b { font-size: .95rem; font-weight: 800; }
+.pr-skill-t small { color: var(--st, var(--muted)); font-size: .8rem; font-weight: 700; }
+.pr-skill.st-strong { --st: color-mix(in srgb, #16a34a 72%, var(--text)); }
+.pr-skill.st-base { --st: color-mix(in srgb, #0284c7 72%, var(--text)); }
+.pr-skill.st-weak, .pr-skill.st-gap { --st: color-mix(in srgb, #d97706 78%, var(--text)); }
+.pr-dots { display: flex; flex: none; gap: 4px; }
+.pr-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.pr-dots i.on { background: var(--c, var(--green)); }
+.pr-tip { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; font-weight: 600; line-height: 1.45; }
+
+.pr-route { margin: 0; padding: 0; list-style: none; }
+.pr-stop { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.pr-stop:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: 50px; bottom: -10px; width: 2px; background: repeating-linear-gradient(to bottom, var(--line) 0 4px, transparent 4px 8px); }
+.pr-stop-t { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.pr-stop-t b { font-size: .95rem; font-weight: 800; }
+.pr-stop-t small { color: var(--muted); font-size: .78rem; font-weight: 600; line-height: 1.35; }
+.pr-first { flex: none; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: color-mix(in srgb, var(--c) 78%, var(--text)); font-size: .72rem; font-style: normal; font-weight: 900; letter-spacing: .02em; }
+.pr-more { margin: 6px 0 0; color: var(--muted); font-size: .82rem; font-weight: 700; text-align: center; }
+
+.pr-cta { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px -28px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--bg); animation: up-in .4s var(--ease-out, ease-out) both; }
+.pr-start { width: 100%; min-height: 56px; font-size: 1.05rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-hero { opacity: 1; transform: none; transition: none; }
+  .pr-stats, .pr-card, .pr-cta { animation: none; }
+}
+
+/* ───────── 2. Окно Pro ───────── */
+/* шапка уступает место карточкам статистики, которые «садятся» на её нижний край */
+:root:root:root .pro-modal .pro-hero { padding-bottom: 58px; }
+:root:root:root .pro-modal .pro-mascot { width: 96px; height: 96px; border-radius: 30px; background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); }
+:root:root:root .pro-modal .pro-hero h1 { font-size: 2.3rem; }
+
+:root:root:root .pro-modal .pro-stats,
+:root:root:root .pro-modal .pro-stats:last-child { position: relative; z-index: 1; gap: 8px; margin: -34px 0 4px; padding: 0; border: 0; background: none; box-shadow: none; }
+:root:root:root .pro-modal .pro-stats span,
+:root:root:root .pro-modal .pro-stats span + span { align-content: start; gap: 2px; padding: 12px 4px 10px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 8px 18px rgba(15, 26, 20, .1); }
+:root:root:root .pro-modal .pro-stats svg { margin: 0 auto 3px; color: var(--pm-ink); }
+:root:root:root .pro-modal .pro-stats b { font-size: 1.55rem; }
+
+/* заголовки секций с акцентной чертой */
+:root:root:root .pro-modal .pro-sub { display: flex; align-items: center; gap: 10px; margin: 32px 0 14px; font-size: 1.14rem; font-weight: 900; letter-spacing: -.015em; }
+:root:root:root .pro-modal .pro-sub::before { content: ''; flex: none; width: 4px; height: 20px; border-radius: 4px; background: #f59e0b; }
+
+/* «Как это устроено»: чище числа и линия */
+:root:root:root .pro-modal .pro-flow .n { box-shadow: inset 0 0 0 2px #f59e0b; }
+
+/* «Что вы получаете»: карточки вместо строк */
+:root:root:root .pro-modal .features { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+:root:root:root .pro-modal .features li { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); }
+:root:root:root .pro-modal .features li b { display: block; font-size: .98rem; font-weight: 800; }
+:root:root:root .pro-modal .features li small { display: block; margin-top: 2px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+:root:root:root .pro-modal .features .tile { flex: none; width: 44px; height: 44px; border-radius: 14px; }
+
+/* тарифы: выбранный явно отличается, у невыбранного — пустой кружок */
+:root:root:root .pro-foot .plans button { position: relative; justify-items: start; text-align: left; min-height: 76px; padding: 14px 14px 12px; transition: border-color .2s, background .2s, transform .12s; }
+:root:root:root .pro-foot .plans button:active { transform: scale(.98); }
+:root:root:root .pro-foot .plans button:not(.on)::before { content: ''; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; border: 2px solid var(--line); border-radius: 50%; }
+:root:root:root .pro-foot .plans button.on { box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 22%, transparent); }
+:root:root:root .pro-foot .plans button small { font-size: .76rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+:root:root:root .pro-foot .plans button b { font-size: 1.15rem; }
+:root:root:root .pro-foot .btn.gold { min-height: 56px; font-size: 1.05rem; font-weight: 900; }
+
+/* ───────── 3. Главный экран «Путь» ───────── */
+/* приветствие + прогресс + «Продолжить» — одна карточка с цветом модуля */
+:root:root .hero2 { position: relative; gap: 14px; margin: 6px 0 16px; padding: 16px; border: 1.5px solid color-mix(in srgb, var(--c) 28%, var(--line)); border-radius: 24px; background: color-mix(in srgb, var(--c) 7%, var(--card)); overflow: hidden; }
+:root:root .hero2-say b { font-size: 1.12rem; }
+:root:root .hero2-say small { color: var(--muted); }
+:root:root .hero2-prog { gap: 12px; }
+:root:root .hero2-prog .bar { height: 10px; background: color-mix(in srgb, var(--c) 16%, var(--line)); }
+:root:root .hero2-prog small { color: var(--muted); }
+
+:root:root .hero2-go { display: flex; align-items: center; justify-items: initial; gap: 14px; min-height: 76px; padding: 12px 14px; text-align: left; border-radius: 20px; }
+:root:root .hero2-go-ico { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: rgba(255, 255, 255, .22); font-size: inherit; letter-spacing: 0; }
+:root:root .hero2-go-t { display: grid; flex: 1; gap: 1px; min-width: 0; font-size: inherit; letter-spacing: 0; }
+:root:root .hero2-go-t small { margin: 0; color: rgba(255, 255, 255, .78); font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+:root:root .hero2-go-t b { overflow: hidden; font-size: 1.05rem; font-weight: 900; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+:root:root .hero2-go-t em { overflow: hidden; color: rgba(255, 255, 255, .85); font-size: .8rem; font-style: normal; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+:root:root .hero2-go-arr { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--c); font-size: inherit; letter-spacing: 0; }
+
+/* переключатель «Путь / Темы» */
+:root:root .jp-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; font-size: .96rem; }
+:root:root .jp-tabs { margin-bottom: 6px; }
+
+/* список тем: этапы и карточки модулей */
+:root:root .jp-list { display: grid; gap: 26px; margin-top: 14px; }
+:root:root .jp-st { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 4px 6px; }
+:root:root .jp-st-t { display: grid; gap: 2px; min-width: 0; }
+:root:root .jp-st-n { flex: none; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); font-size: .76rem; font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; }
+:root:root .jp-mc { gap: 14px; padding: 14px; border-radius: 20px; }
+:root:root .jp-mc .tile { flex: none; }
+:root:root .jp-mc.done { border-color: color-mix(in srgb, var(--c) 30%, var(--line)); }
+:root:root .jp-mc.cur { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+:root:root .jp-mc-bar { height: 7px; background: color-mix(in srgb, var(--c) 16%, var(--line)); }
+:root:root .jp-tag.cur-tag { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--c); color: #fff; font-size: .7rem; font-style: normal; font-weight: 900; letter-spacing: .02em; }
+
+/* путь по модулю: шапка с прогрессом, узлы с мягким ореолом */
+:root:root .jp-path-head { margin: 16px 0 6px; padding: 14px; border: 1.5px solid color-mix(in srgb, var(--c) 26%, var(--line)); border-radius: 22px; background: color-mix(in srgb, var(--c) 7%, var(--card)); }
+:root:root .jp-path-head > div { display: grid; gap: 2px; }
+.jp-path-bar { display: block; height: 7px; margin-top: 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 16%, var(--line)); overflow: hidden; }
+.jp-path-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); transition: width .6s ease; }
+:root:root .jp-back { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+:root:root .jp-node.cur .jp-ring::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 8%, transparent); }
+:root:root .jp-node.done .jp-stars i.on { background: var(--gold, #f59e0b); }
+:root:root .jp-cap b { font-weight: 800; }
+:root:root .jp-pill { box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
+
+/* окошко урока под узлом */
+:root:root .lp-pop { padding: 18px 16px 16px; border-radius: 22px; text-align: center; }
+:root:root .lp-pop b { margin-bottom: 14px; font-size: 1.12rem; }
+:root:root .lp-go { padding: 15px 12px; border-radius: 15px; font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-path-bar i, :root:root:root .pro-foot .plans button { transition: none; }
+}
+:root:root .jp-node.cur .jp-ring:has(.jp-disc.read)::before,
+:root:root .jp-node.cur .jp-ring:has(.jp-disc.test)::before { inset: 4px; border-radius: 30px; box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 8%, transparent); }
+
+/* ───────── Оплата: сообщение об ошибке и выключенная кнопка ───────── */
+:root:root:root .pro-foot .note.err { color: #dc2626; font-weight: 700; }
+:root:root:root .pro-foot .btn.gold:disabled { opacity: .6; box-shadow: none; transform: none; cursor: default; }
+
+/* ───────── 4. Вход и регистрация ───────── */
+:root:root .app.auth.au { gap: 0; padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 28px; }
+.au .logo { margin: 0 0 2px; }
+.au .wordmark { margin: 0 0 18px; }
+
+/* переключатель с «ползунком» */
+:root:root .app.auth .au-tabs { position: relative; gap: 0; max-width: 360px; margin-bottom: 22px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.au-tabs::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 12px; background: var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.au-tabs.second::before { transform: translateX(100%); }
+:root:root .app.auth .au-tabs button,
+:root:root .app.auth .au-tabs button.on { position: relative; z-index: 1; min-height: 42px; background: transparent; box-shadow: none; font-size: .92rem; }
+:root:root .app.auth .au-tabs button.on { color: var(--text); }
+
+/* заголовок экрана и индикатор шагов */
+.au-head { display: grid; justify-items: center; gap: 4px; margin-bottom: 18px; animation: up-in .35s var(--ease-out, ease-out) both; }
+.au-head h2 { margin: 0; font-size: 1.45rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; }
+:root:root .app.auth .au-head .text { max-width: 32ch; margin: 0; }
+.au-steps { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.au-steps i { width: 28px; height: 5px; border-radius: 99px; background: var(--line); transition: background .3s; }
+.au-steps i.on { background: var(--green); }
+.au-steps small { margin-left: 6px; color: var(--muted); font-size: .76rem; font-weight: 800; }
+
+/* поля: иконка слева, статус справа */
+:root:root .app.auth .au-form { gap: 14px; animation: up-in .35s .05s var(--ease-out, ease-out) both; }
+.au-in { position: relative; display: block; }
+.au-ico { position: absolute; left: 14px; top: 50%; display: grid; place-items: center; width: 20px; transform: translateY(-50%); color: var(--muted); font-size: 1rem; font-weight: 800; pointer-events: none; transition: color .2s; }
+.au-in:focus-within .au-ico { color: var(--green-d, var(--green)); }
+:root:root .app.auth .au-form .au-in input { min-height: 52px; padding: 14px 44px 14px 44px; border-radius: 14px; font-size: 1rem; }
+.au-st { position: absolute; right: 14px; top: 50%; display: grid; place-items: center; transform: translateY(-50%); }
+.au-st.ok { color: var(--green); }
+.au-st.bad { color: var(--red); }
+.au-spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: au-spin .7s linear infinite; }
+@keyframes au-spin { to { transform: rotate(360deg); } }
+:root:root .app.auth .au-form .au-in.pass input { padding-right: 48px; }
+
+/* требования к паролю */
+.au-rules { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.au-rules em { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); font-size: .72rem; font-style: normal; font-weight: 800; transition: background .2s, color .2s; }
+.au-rules em svg { opacity: .35; }
+.au-rules em.on { background: color-mix(in srgb, var(--green) 14%, var(--card)); color: color-mix(in srgb, var(--green) 75%, var(--text)); }
+.au-rules em.on svg { opacity: 1; }
+
+/* почта из шага 1 с возможностью вернуться */
+.au-back { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: .9rem; font-weight: 700; text-align: left; }
+.au-back span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-back em { color: var(--green-d, var(--green)); font-size: .78rem; font-style: normal; font-weight: 800; }
+:root:root .app.auth .au-form .btn { min-height: 54px; margin-top: 4px; font-size: 1.02rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .au-head, :root:root .app.auth .au-form, .au-tabs::before, .au-spin { animation: none; transition: none; }
+}
+
+/* ───────── 5. Профиль ───────── */
+:root:root:root .profile-hero.pf2 { position: relative; display: block; padding: 0 16px 16px; overflow: hidden; border: 1.5px solid var(--line); border-radius: 26px; background: var(--card); box-shadow: none; text-align: center; }
+.pf2-banner { height: 88px; margin: 0 -16px; background: color-mix(in srgb, var(--pc, var(--green)) 24%, var(--card)); }
+:root:root:root .profile-hero.pf2 .pf-gear-btn { top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--text); opacity: 1; }
+:root:root:root .profile-hero.pf2 .profile-id { margin-top: -50px; gap: 10px; }
+:root:root:root .profile-hero.pf2 .profile-avatar-btn .avatar { box-shadow: 0 0 0 4px var(--card), 0 0 0 6px color-mix(in srgb, var(--pc, var(--green)) 55%, var(--line)); }
+:root:root:root .profile-hero.pf2 .profile-name { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0; font-size: 1.55rem; }
+:root:root:root .profile-hero.pf2 .profile-name .badge { padding: 3px 9px; font-size: .72rem; opacity: 1; }
+:root:root:root .profile-hero.pf2 .pf-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 0; }
+:root:root:root .profile-hero.pf2 .pf-meta span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 13%, transparent); color: var(--muted); font-size: .78rem; font-weight: 700; }
+:root:root:root .profile-hero.pf2 .pf-edit-btn { min-height: 40px; margin-top: 14px; padding: 0 18px; border: 1.5px solid color-mix(in srgb, var(--green) 45%, var(--line)); border-radius: 99px; background: transparent; color: var(--green-d, var(--green)); font-size: .88rem; font-weight: 800; }
+:root[data-theme='dark'] .profile-hero.pf2 .pf-edit-btn { color: var(--green); }
+:root:root:root .profile-hero.pf2 .xt { margin-top: 18px; }
+:root:root:root .profile-hero.pf2 .syncline { margin-top: 12px; }
+
+/* уровень: номер в кружке и подсказка «до следующего» */
+:root:root:root .profile-level.pl2 { display: flex; align-items: center; gap: 14px; margin: 12px 0 0; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 22px; background: var(--card); }
+.pl2-badge { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.4rem; font-weight: 900; box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 20%, transparent); }
+.pl2-body { flex: 1; min-width: 0; }
+:root:root:root .profile-level.pl2 .pl-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+:root:root:root .profile-level.pl2 .pl-top b { font-size: 1rem; font-weight: 900; }
+:root:root:root .profile-level.pl2 .pl-top span { overflow: hidden; color: var(--muted); font-size: .84rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+:root:root:root .profile-level.pl2 .pl-top em { margin-left: auto; color: var(--green-d, var(--green)); font-size: .8rem; font-style: normal; font-weight: 800; white-space: nowrap; }
+:root:root:root .profile-level.pl2 small { display: block; margin-top: 6px; color: var(--muted); font-size: .76rem; font-weight: 700; }
+
+/* вкладки профиля — сегменты */
+:root:root:root .profile-page .profile-tabs { gap: 0; margin-top: 18px; padding: 4px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+:root:root:root .profile-page .profile-tabs button { min-height: 40px; margin: 0; border-radius: 12px; font-size: .9rem; }
+:root:root:root .profile-page .profile-tabs button.on { background: color-mix(in srgb, var(--text) 9%, var(--card)) !important; box-shadow: inset 0 0 0 1.5px var(--line) !important; } /* в base.css у кнопок вкладок стоит !important */
+:root:root:root .profile-page .profile-tabs button.on::after { display: none; }
+
+/* Pro-карточка */
+:root:root:root .profile-page .plink2 { min-height: 68px; padding: 12px 14px; border: 1.5px solid color-mix(in srgb, #f59e0b 45%, var(--line)); border-radius: 20px; background: color-mix(in srgb, #f59e0b 11%, var(--card)); text-align: left; }
+:root:root:root .profile-page .plink2 .plink-ico { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; max-width: 44px; border-radius: 14px; background: #f59e0b; color: #1c1300; }
+:root:root:root .profile-page .plink2 .plink-txt b { font-size: .98rem; }
+:root:root:root .profile-page .plink2 .plink-txt small { white-space: normal; line-height: 1.35; }
+.plink-cta { flex: none; padding: 5px 11px; border-radius: 99px; background: #f59e0b; color: #1c1300; font-size: .74rem; font-weight: 900; }
+:root:root:root .profile-page .plink2.on { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); background: color-mix(in srgb, var(--green) 8%, var(--card)); }
+:root:root:root .profile-page .plink2.on .plink-ico { background: var(--green); color: #fff; }
+
+/* ───────── 6. Pro: расширенная статистика ───────── */
+.pi { display: grid; gap: 12px; margin-bottom: 4px; }
+.pi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pi-grid > div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.pi-grid b { font-size: 1.5rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pi-grid b em { color: var(--muted); font-size: .85rem; font-style: normal; font-weight: 800; }
+.pi-grid small { color: var(--muted); font-size: .76rem; font-weight: 700; }
+.pi-wk { display: grid; gap: 8px; }
+.pi-wk > div { position: relative; display: grid; grid-template-columns: 4.6rem 1fr auto; align-items: center; gap: 10px; }
+.pi-wk span { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.pi-wk i { display: block; height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.pi-wk .now i { background: var(--green); }
+.pi-wk b { font-size: .88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pi-delta { margin: 10px 0 0; color: var(--muted); font-size: .84rem; font-weight: 800; }
+.pi-delta.up { color: color-mix(in srgb, #16a34a 80%, var(--text)); }
+.pi-delta.down { color: color-mix(in srgb, #d97706 80%, var(--text)); }
+.pi-wd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.pi-wd > div { display: grid; justify-items: center; gap: 6px; }
+.pi-wd .bar { display: flex; align-items: flex-end; width: 100%; height: 76px; border-radius: 10px; background: color-mix(in srgb, var(--muted) 10%, transparent); overflow: hidden; }
+.pi-wd .bar i { display: block; width: 100%; border-radius: 10px; background: color-mix(in srgb, var(--blue, #0ea5e9) 60%, var(--card)); }
+.pi-wd .best .bar i { background: var(--blue, #0ea5e9); }
+.pi-wd small { color: var(--muted); font-size: .72rem; font-weight: 800; }
+.pi-wd .best small { color: var(--text); }
+.pi-fc { display: grid; gap: 8px; }
+.pi-fc > div { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, #f97316 9%, var(--card)); }
+.pi-fc svg { flex: none; color: #f97316; }
+.pi-fc span { flex: 1; font-size: .9rem; font-weight: 700; }
+.pi-fc b { font-size: .95rem; font-weight: 900; }
+
+/* ───────── 7. «Путь»: меньше коробок, заметный переключатель ───────── */
+:root:root .hero2 { gap: 12px; margin: 4px 0 14px; padding: 14px; border: 1.5px solid var(--line); border-radius: 24px; background: color-mix(in srgb, var(--c) 6%, var(--card)); }
+:root:root .hero2-prog small { min-width: 6.5em; font-size: .78rem; font-weight: 800; text-align: right; }
+:root:root .jp-tabs { position: relative; gap: 0; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.jp-tabs::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 2); border-radius: 12px; background: color-mix(in srgb, var(--text) 9%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--line); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.jp-tabs.second::before { transform: translateX(100%); }
+:root:root .jp-tabs button,
+:root:root .jp-tabs button.on { position: relative; z-index: 1; background: transparent; box-shadow: none; }
+:root:root .jp-tabs button.on { color: var(--text); }
+/* шапка модуля — без второй рамки, как заголовок раздела */
+:root:root .jp-path-head { margin: 14px 0 2px; padding: 0 2px; border: 0; background: none; }
+:root:root .jp-path-head > div b { font-size: 1.3rem; letter-spacing: -.02em; }
+.jp-path-bar { height: 6px; }
+
+/* ───────── 8. Окно Pro: спокойнее ───────── */
+:root:root:root .pro-modal .pro-mascot { width: 76px; height: 76px; border-radius: 24px; }
+:root:root:root .pro-modal .pro-hero { padding-bottom: 54px; }
+:root:root:root .pro-modal .pro-hero h1 { font-size: 2.1rem; }
+:root:root:root .pro-modal .pro-tabs { display: flex; gap: 0; margin: 14px 0 6px; padding: 4px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+:root:root:root .pro-modal .pro-tabs button { flex: 1; min-height: 40px; margin: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: .9rem; font-weight: 800; box-shadow: none; }
+:root:root:root .pro-modal .pro-tabs button.on { background: color-mix(in srgb, var(--text) 9%, var(--card)) !important; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line) !important; }
+:root:root:root .pro-modal .pro-pitch { margin: 16px 0 4px; }
+:root:root:root .pro-modal .pro-pitch h2 { margin: 0 0 6px; font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.25; }
+:root:root:root .pro-modal .pro-pitch p { margin: 0; font-size: .92rem; line-height: 1.5; }
+:root:root:root .pro-modal .pro-sub { margin: 24px 0 12px; }
+
+.pro-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 4px; padding: 0; list-style: none; }
+.pro-steps li { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border-radius: 16px; background: color-mix(in srgb, #f59e0b 11%, var(--card)); text-align: center; }
+.pro-steps i { display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 4px; border-radius: 50%; background: #f59e0b; color: #1c1300; font-size: .85rem; font-style: normal; font-weight: 900; }
+.pro-steps b { font-size: .86rem; font-weight: 800; }
+.pro-steps small { color: var(--muted); font-size: .72rem; font-weight: 600; }
+
+:root:root:root .pro-modal .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root:root:root .pro-modal .features li { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 12px; }
+:root:root:root .pro-modal .features li b { font-size: .94rem; }
+:root:root:root .pro-modal .features li small { margin: 0; font-size: .8rem; line-height: 1.4; }
+:root:root:root .pro-modal .features .tile { width: 40px; height: 40px; }
+
+/* ───────── 9. Друзья: дуэли ───────── */
+.dl { display: grid; gap: 14px; }
+.dl-rec { padding: 16px; border: 1.5px solid color-mix(in srgb, #8b5cf6 30%, var(--line)); border-radius: 22px; background: color-mix(in srgb, #8b5cf6 11%, var(--card)); }
+.dl-rec-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dl-rec-top > div { display: grid; gap: 2px; }
+.dl-rec-top b { font-size: 1.05rem; font-weight: 900; }
+.dl-rec-top small { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.dl-rec-top svg { color: #8b5cf6; }
+.dl-rec-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.dl-rec-nums span { display: grid; justify-items: center; gap: 1px; padding: 10px 4px; border-radius: 14px; background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--muted); font-size: .74rem; font-weight: 700; }
+.dl-rec-nums b { color: var(--text); font-size: 1.65rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dl-rec-nums .win b { color: color-mix(in srgb, #16a34a 78%, var(--text)); }
+.dl-rec-nums .loss b { color: color-mix(in srgb, #ef4444 78%, var(--text)); }
+.dl-rec p { margin: 12px 0 0; color: var(--muted); font-size: .86rem; font-weight: 600; line-height: 1.45; }
+.dl-card { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--card); }
+.dl-card.hot { border-color: color-mix(in srgb, #f59e0b 55%, var(--line)); background: color-mix(in srgb, #f59e0b 8%, var(--card)); }
+.dl-card .who { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.dl-card .who > span { display: grid; gap: 1px; min-width: 0; }
+.dl-card .who b { overflow: hidden; font-size: .95rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.dl-card .who small { overflow: hidden; color: var(--muted); font-size: .78rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dl-card.hot .who small { white-space: normal; line-height: 1.3; }
+.pro-steps li::before, .pro-steps li::after { display: none; content: none; }
+.dl-card .acts { display: flex; flex: none; align-items: center; gap: 6px; }
+.dl-wait { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .76rem; font-weight: 800; }
+.dl-badge { display: grid; flex: none; justify-items: end; font-size: .7rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.dl-badge b { font-size: 1.02rem; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.dl-badge.win { color: color-mix(in srgb, #16a34a 78%, var(--text)); }
+.dl-badge.loss { color: color-mix(in srgb, #ef4444 78%, var(--text)); }
+.dl-badge.draw, .dl-badge.muted { color: var(--muted); }
+.duel-res { display: grid; justify-items: center; gap: 2px; width: 100%; max-width: 320px; margin: 4px auto 8px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--muted) 12%, transparent); text-align: center; }
+.duel-res b { font-size: 1.4rem; font-weight: 900; }
+.duel-res span { color: var(--muted); font-size: .9rem; font-weight: 700; }
+.duel-res.win { background: color-mix(in srgb, #16a34a 16%, var(--card)); }
+.duel-res.loss { background: color-mix(in srgb, #ef4444 12%, var(--card)); }
+.pp-h2h { margin: 8px 0 0; color: var(--muted); font-size: .86rem; font-weight: 700; text-align: center; }
+.pp-h2h .w { color: color-mix(in srgb, #16a34a 78%, var(--text)); }
+.pp-h2h .l { color: color-mix(in srgb, #ef4444 78%, var(--text)); }
+:root:root .seg button { font-size: .86rem; }
+
+@media (prefers-reduced-motion: reduce) { .jp-tabs::before { transition: none; } }
+
+/* светлая тема: «ползунок» вкладок — белый с тенью (в тёмной он подсвечен светлее фона) */
+:root:not([data-theme='dark']) .profile-page .profile-tabs button.on,
+:root:not([data-theme='dark']) .pro-modal .pro-tabs button.on { background: var(--card) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .14) !important; }
+:root:not([data-theme='dark']) .jp-tabs::before { background: var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+
+/* Краткая инфа о GAS на экране регистрации / входа */
+.au-brand { display: grid; justify-items: center; text-align: center; }
+.au-tagline { max-width: 34ch; margin: 6px 0 0; padding: 0 8px; color: var(--muted); font-size: .88rem; font-weight: 600; line-height: 1.35; }

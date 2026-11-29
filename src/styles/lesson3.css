@@ -1,0 +1,34 @@
+/* Начало урока и конспекты: минимализм. Белое поле, крупная типографика, тонкие линии вместо плашек. */
+:root:root:root .li3, :root:root:root .rd3 { width: 100%; max-width: 640px; margin-inline: auto; text-align: left; gap: 14px; }
+:root:root:root .li3 .kicker, :root:root:root .rd3 .kicker { color: var(--c, var(--green)); justify-content: flex-start; }
+:root:root:root .li3 h1, :root:root:root .rd3 h1 { margin: 2px 0 4px; font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.12; }
+:root:root:root :is(.li3, .rd3) .qimg { margin: 4px 0 6px; padding: 12px; border: 0; border-radius: 24px; background: color-mix(in srgb, var(--c, var(--green)) 7%, var(--card)); box-shadow: none; }
+:root:root:root :is(.li3, .rd3) .qimg svg { max-height: 220px; }
+
+/* конспект: нумерованные тезисы с тонкой линией слева */
+.kons { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.kons header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kons header span { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.kons header svg { color: var(--yellow, #f5b400); }
+.kons ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: k; }
+.kons li { position: relative; counter-increment: k; padding: 10px 0 10px 44px; font-size: 1.03rem; line-height: 1.6; color: var(--text); }
+.kons li + li { border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); }
+.kons li::before { content: counter(k); position: absolute; left: 0; top: 9px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; font-weight: 900; color: var(--c, var(--green)); border: 2px solid color-mix(in srgb, var(--c, var(--green)) 45%, transparent); }
+.kons li b { font-weight: 900; color: var(--text); }
+:root:root:root .li3 > .text { background: none; border: 0; box-shadow: none; padding: 0; font-size: 1.04rem; line-height: 1.65; }
+:root:root:root .li3 .meta { justify-content: flex-start; }
+:root:root:root .li3 .meta span { background: none; border: 1px solid var(--line); }
+:root:root:root .li3 > .btn { margin-top: 6px; }
+:root:root:root .li3 .hint-keys { text-align: center; }
+
+/* карточки конспекта главы */
+:root:root:root .rd3 .text { font-size: 1.06rem; line-height: 1.7; max-width: 62ch; }
+:root:root:root .rd3 :is(.rd-fact, .rd-goal, .rd-example) { background: none; border-radius: 0; border-left: 3px solid color-mix(in srgb, var(--c, var(--green)) 55%, transparent); padding: 4px 0 4px 14px; }
+:root:root:root .rd3 .rd-say .bubble { background: none; border: 1px solid var(--line); }
+:root:root:root .rd3 .rd-dots i { width: 22px; height: 4px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kons li { animation: kons-in .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .kons li:nth-child(2) { animation-delay: .06s } .kons li:nth-child(3) { animation-delay: .12s } .kons li:nth-child(4) { animation-delay: .18s } .kons li:nth-child(5) { animation-delay: .24s } .kons li:nth-child(6) { animation-delay: .3s }
+}
+@keyframes kons-in { from { opacity: 0; transform: translateY(8px); } }

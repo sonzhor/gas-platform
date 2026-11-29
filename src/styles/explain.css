@@ -1,0 +1,55 @@
+/* «Объясни Гасу» и «План от Гаса» */
+.exg { position: relative; display: grid; gap: 14px; padding: 18px 18px 14px; }
+.exg-head { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+.exg-head small { font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.exg-head h2 { margin: 2px 0 0; font-size: 1.3rem; line-height: 1.2; }
+.exg-task { margin: 0; color: var(--soft); line-height: 1.55; }
+:root:root .exg-in { padding: 0; border: 0; align-items: flex-end; }
+:root:root .exg-in textarea { min-height: 96px; max-height: 220px; border-radius: 18px; }
+.exg-res { display: grid; gap: 12px; }
+.exg-meter { padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--line); }
+.exg-meter-t { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.exg-meter-t em { font-style: normal; font-weight: 900; color: var(--green); }
+.exg-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.exg-bars i { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.exg-bars i.on { background: var(--green); }
+.exg-praise { margin: 0; font-weight: 800; }
+.exg-list small { font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.exg-list ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.exg-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+.exg-list li svg { flex: none; margin-top: 2px; }
+.exg-list.ok svg, .exg-list.ok small { color: var(--green); }
+.exg-list.gap svg, .exg-list.gap small { color: #d97706; }
+.exg-q { display: flex; gap: 8px; align-items: flex-end; }
+.exg-bubble { flex: 1; display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 18px 18px 18px 5px; background: var(--green-l); }
+.exg-bubble p { flex: 1; margin: 0; font-weight: 700; line-height: 1.45; }
+.exg-off { color: var(--muted); font-size: .78rem; }
+.exg-foot { display: grid; gap: 8px; }
+.exg .ai-note { padding: 0; }
+@media (prefers-reduced-motion: no-preference) { .exg-bars i.on { animation: exg-fill .5s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: var(--d); } }
+@keyframes exg-fill { from { transform: scaleX(.2); opacity: 0; } }
+
+/* кнопка на итогах урока */
+:root:root .res-explain { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 20px; text-align: left; border: 2px dashed color-mix(in srgb, var(--green) 45%, var(--line)); background: color-mix(in srgb, var(--green) 6%, var(--card)); }
+.res-explain b { display: block; font-weight: 900; }
+.res-explain small { display: block; }
+.res-explain > span:nth-child(2) { flex: 1; min-width: 0; }
+
+/* План от Гаса */
+.coach { position: relative; display: grid; gap: 12px; margin: 14px 0 4px; padding: 14px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 12px 28px -22px rgba(16, 40, 30, .5); }
+.coach-head { display: flex; gap: 10px; align-items: flex-start; }
+.coach-head > div { flex: 1; min-width: 0; }
+.coach-head b { display: block; font-size: 1.02rem; font-weight: 900; }
+.coach-note { margin: 4px 0 0; color: var(--soft); font-size: .9rem; line-height: 1.5; }
+.coach-note.wait { display: flex; gap: 4px; padding: 8px 0; }
+.coach-note.wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: ai-dot 1s infinite ease-in-out; }
+.coach-note.wait i:nth-child(2) { animation-delay: .15s } .coach-note.wait i:nth-child(3) { animation-delay: .3s }
+.coach ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: c; }
+:root:root .coach-step { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; text-align: left; border: 1.5px solid var(--line); background: var(--card); transition: border-color .2s, transform .3s var(--m-spring, ease); }
+:root:root .coach-step:hover { border-color: var(--c, var(--green)); transform: translateY(-2px); }
+.coach-step .tile { flex: none; }
+.coach-step > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.coach-step b { font-weight: 800; line-height: 1.25; }
+.coach-step small { line-height: 1.35; }
+.coach-step em { font-style: normal; font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--c, var(--green)); }
+.coach-why { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); }

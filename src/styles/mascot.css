@@ -1,0 +1,55 @@
+/* Гас v2. Подключается после всех слоёв (main.jsx): старые правила в clean.css и gas.css перекрываются по специфичности. */
+:root .mascot.v2 { overflow: visible; }
+:root .mascot.v2 :is(.m-body, .m-eyes, .m-pupil, .m-look, .m-sprout, .m-arm, .m-armL, .m-armR, .m-spark, .m-z, .m-talk, .m-orbit, .m-shadow, .m-aura, .m-spin, .m-clouds, .m-brows, .m-drop, .m-face) { transform-box: view-box; }
+:root .mascot.v2 .m-look { transform: none; animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* тело: вход пружиной, затем «парит» */
+  :root .mascot.v2.anim .m-body { transform-origin: 60px 110px; animation: g2-in .6s cubic-bezier(.34, 1.56, .64, 1), g2-float 4s ease-in-out .6s infinite; }
+  :root .mascot.v2.anim .m-shadow { transform-origin: 60px 114px; animation: g2-shadow 4s ease-in-out .6s infinite; }
+  :root .mascot.v2.anim .m-aura { transform-origin: 60px 60px; animation: g2-aura 4s ease-in-out infinite; }
+  /* планета вращается: материки и облака уезжают влево и бесшовно повторяются */
+  :root .mascot.v2.anim .m-spin { animation: g2-spin 26s linear infinite; }
+  :root .mascot.v2.anim .m-clouds { animation: g2-spin 15s linear infinite; }
+  /* глаза: моргают, зрачки следят за пальцем */
+  :root .mascot.v2.anim .m-eyes { transform-origin: 60px 54px; animation: g2-blink 5s infinite; }
+  :root .mascot.v2.anim .m-pupil { transform: translate(var(--gas-lx, 0px), var(--gas-ly, 0px)); transition: transform .2s ease-out; }
+  :root .mascot.v2.anim .m-brows { transform-origin: 60px 34px; animation: g2-brows 7s ease-in-out infinite; }
+  :root .mascot.v2.anim .m-sprout { transform-origin: 60px 15px; animation: g2-sway 3.6s ease-in-out infinite; }
+  :root .mascot.v2.anim .m-armL { transform-origin: 18px 68px; animation: g2-armL 4s ease-in-out infinite; }
+  :root .mascot.v2.anim .m-armR { transform-origin: 102px 68px; animation: g2-armR 4s ease-in-out .3s infinite; }
+  :root .mascot.v2.anim .m-arm { transform-origin: 103px 64px; animation: g2-wave 1s ease-in-out 3 .2s; }
+  :root .mascot.v2.anim:is(.m-cheer, .m-proud) .m-body { animation: g2-in .5s cubic-bezier(.34, 1.56, .64, 1), g2-hop .55s ease-in-out .5s 3, g2-float 4s ease-in-out 2.2s infinite; }
+  :root .mascot.v2.anim:is(.m-cheer, .m-proud) .m-armL { transform-origin: 18px 62px; animation: g2-armL .45s ease-in-out 4; }
+  :root .mascot.v2.anim:is(.m-cheer, .m-proud) .m-armR { transform-origin: 102px 62px; animation: g2-armR .45s ease-in-out 4; }
+  :root .mascot.v2.anim.m-oops .m-body { animation: g2-in .5s ease-out, g2-wobble .6s ease-in-out .3s, g2-float 4s ease-in-out 1s infinite; }
+  :root .mascot.v2.anim .m-drop { animation: g2-drop 1.8s ease-in infinite; }
+  :root .mascot.v2.anim .m-spark { transform-origin: 60px 30px; animation: g2-twinkle 1.4s ease-in-out infinite; }
+  :root .mascot.v2.anim .m-talk { transform-origin: 60px 74px; animation: g2-talk .34s ease-in-out infinite; }
+  :root .mascot.v2.anim .m-orbit { transform-origin: 60px 60px; animation: g2-rot 2.2s linear infinite; }
+  :root .mascot.v2.anim .m-z { animation: g2-z 3s ease-in-out infinite; }
+  :root .mascot.v2.tap:active .m-body { animation: none; transform: scale(1.1, .88); transition: transform .08s; }
+  :root .mascot.v2.tap:hover .m-aura { animation-duration: 1.2s; }
+}
+:root .mascot.v2.m-oops .m-sprout { transform: rotate(-16deg); transform-origin: 60px 15px; }
+:root .mascot.v2.m-sleep .m-sprout { transform: rotate(20deg); transform-origin: 60px 15px; }
+.mascot.v2.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+@keyframes g2-in { 0% { transform: scale(.4) translateY(20px); opacity: 0; } 60% { transform: scale(1.08, .94); opacity: 1; } 100% { transform: none; } }
+@keyframes g2-float { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg) scale(1.01, .995); } }
+@keyframes g2-shadow { 0%, 100% { transform: scaleX(1); opacity: .14; } 50% { transform: scaleX(.84); opacity: .09; } }
+@keyframes g2-aura { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes g2-spin { from { transform: translateX(0); } to { transform: translateX(-96px); } }
+@keyframes g2-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes g2-brows { 0%, 70%, 100% { transform: translateY(0); } 76%, 84% { transform: translateY(-2.5px); } }
+@keyframes g2-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes g2-armL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(10deg); } }
+@keyframes g2-armR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+@keyframes g2-wave { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-20deg); } 70% { transform: rotate(16deg); } }
+@keyframes g2-hop { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: translateY(2px) scale(1.06, .92); } 55% { transform: translateY(-12px) scale(.96, 1.05); } }
+@keyframes g2-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+@keyframes g2-drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes g2-twinkle { 0%, 100% { opacity: 1; transform: scale(1) rotate(0); } 50% { opacity: .5; transform: scale(.85) rotate(12deg); } }
+@keyframes g2-talk { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1.1); } }
+@keyframes g2-rot { to { transform: rotate(360deg); } }
+@keyframes g2-z { 0%, 100% { opacity: .5; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }

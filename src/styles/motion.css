@@ -1,0 +1,98 @@
+/* Слой движения GAS. Подключается последним (см. main.jsx).
+   Анимируем только transform и opacity; всё выключается при prefers-reduced-motion. */
+:root {
+  --m-out: cubic-bezier(.22, 1, .36, 1);
+  --m-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --m-press: .07s;
+  --m-fast: .22s;
+  --m-slow: .45s;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root { --m-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ───── Вход экранов: мягкий каскад ───── */
+  :root .page > * > * { animation: m-rise var(--m-slow) var(--m-out) backwards; }
+  :root .page > * > *:nth-child(2) { animation-delay: .05s; }
+  :root .page > * > *:nth-child(3) { animation-delay: .1s; }
+  :root .page > * > *:nth-child(4) { animation-delay: .15s; }
+  :root .page > * > *:nth-child(n+5) { animation-delay: .2s; }
+  :root .pr-stats > *, :root .action-list > * { animation: m-pop .5s var(--m-spring) backwards; }
+  :root .pr-stats > *:nth-child(2), :root .action-list > *:nth-child(2) { animation-delay: .07s; }
+  :root .pr-stats > *:nth-child(3), :root .action-list > *:nth-child(3) { animation-delay: .14s; }
+  :root .action-list > *:nth-child(4) { animation-delay: .2s; }
+  :root .action-list > *:nth-child(n+5) { animation-delay: .26s; }
+
+  /* ───── Кнопки: быстрое вдавливание, пружинный возврат, блик ───── */
+  :root:root:root .btn { position: relative; overflow: hidden; transition: transform .38s var(--m-spring), box-shadow .2s var(--m-out), filter .2s, background-color .2s, color .15s, opacity .2s; }
+  :root:root:root .btn:is(:active, [data-pressed]):not(:disabled) { transform: translateY(4px) scale(.985); box-shadow: 0 0 0 var(--edge-c, transparent); transition-duration: var(--m-press); }
+  :root:root:root .btn.ghost:is(:active, [data-pressed]):not(:disabled) { box-shadow: inset 0 0 0 2px var(--line), 0 0 0 var(--edge-c, transparent); }
+  :root .btn:not(.ghost):not(:disabled)::after,
+  :root .hero2-go::after {
+    content: ''; position: absolute; inset: 0 auto 0 0; width: 38%; pointer-events: none;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .28), transparent);
+    transform: translateX(-130%) skewX(-18deg); animation: m-shine 4.8s var(--m-out) 1.2s infinite;
+  }
+  :root:root .hero2-go { position: relative; overflow: hidden; transition: transform .38s var(--m-spring), box-shadow .2s; }
+  :root:root .hero2-go:is(:active, [data-pressed]) { transform: translateY(4px) scale(.985); transition-duration: var(--m-press); }
+  :root .hero2-go-arr { animation: m-nudge 1.8s ease-in-out infinite; }
+
+  /* Остальные нажимаемые элементы пружинят одинаково */
+  :root:root .chip:is(button):is(:active, [data-pressed]):not(:disabled),
+  :root:root .icon-btn:is(:active, [data-pressed]):not(:disabled),
+  :root:root .lesson .top .icon:active { transform: scale(.9); transition-duration: var(--m-press); }
+  :root .lesson .top .icon { transition: transform .38s var(--m-spring); }
+
+  /* ───── Ответы ───── */
+  :root:root .options .option { animation: m-option .42s var(--m-out) backwards; transition: transform .35s var(--m-spring), box-shadow .2s, border-color .2s, background-color .2s, opacity .25s; }
+  :root:root .options .option:nth-child(2) { animation-delay: .06s; }
+  :root:root .options .option:nth-child(3) { animation-delay: .12s; }
+  :root:root .options .option:nth-child(n+4) { animation-delay: .18s; }
+  :root:root .options .option:active:not(:disabled) { transform: translateY(3px) scale(.98); box-shadow: 0 0 0 var(--line); transition-duration: var(--m-press); }
+  :root:root:root .options .option.right { animation: m-correct .6s var(--m-out); }
+  :root:root:root .options .option.wrong { animation: m-shake .42s ease-in-out; }
+  :root:root .options .option.right > span:first-child { animation: m-pop .5s var(--m-spring) .08s backwards; }
+  :root .lesson .feedback { animation: m-sheet .5s var(--m-spring) backwards; }
+  :root .lesson .feedback .fb-head b { animation: m-pop .45s var(--m-spring) .1s backwards; }
+  :root .lesson .chip.heart { animation: m-beat .55s var(--m-out); }
+  :root .lesson .chip.hot { animation: m-pop .45s var(--m-spring); }
+
+  /* ───── Прогресс ───── */
+  :root:root .lesson .top .bar i { position: relative; overflow: hidden; transition: width .7s var(--m-spring); }
+  :root .lesson .top .bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); transform: translateX(-100%); animation: m-flow 2.2s ease-in-out infinite; }
+
+  /* ───── Путь: текущий урок «зовёт» ───── */
+  :root .jp-node.cur .jp-hit { animation: m-float 2.6s ease-in-out infinite; }
+  :root .jp-node.cur .jp-hit::before { content: ''; position: absolute; width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--c); pointer-events: none; animation: m-ripple 2s var(--m-out) infinite; }
+  :root .jp-pill { animation: m-bob 1.4s ease-in-out infinite; }
+  :root:root .jp-hit .jp-disc { transition: transform .38s var(--m-spring), box-shadow .15s; }
+  :root:root .jp-hit:is(:active, [data-pressed]) .jp-disc { transform: translateY(5px) scale(.96); transition-duration: var(--m-press); }
+
+  /* ───── Нижняя навигация ───── */
+  :root:root:root nav[aria-label] .nb-item.on .nb-ico svg { animation: m-nav .55s var(--m-spring); }
+  :root .nb-dot { animation: m-bob 1.4s ease-in-out infinite; }
+
+  /* ───── Итог урока ───── */
+  :root .lesson .result > h1 { animation: m-pop .6s var(--m-spring) .25s backwards; }
+  :root .lesson .result .xp { animation: m-pop .6s var(--m-spring) .45s backwards; }
+  :root .lesson .result > .btn, :root .lesson .result > .mistakes { animation: m-rise var(--m-slow) var(--m-out) .65s backwards; }
+}
+
+/* Картинка в вопросе: подписи, которые выдают ответ, открываются только после ответа */
+.qimg.masked svg text { visibility: hidden; }
+
+@keyframes m-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes m-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes m-option { from { opacity: 0; transform: translateX(22px) scale(.97); } }
+@keyframes m-correct { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+@keyframes m-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes m-sheet { from { transform: translateY(105%); } }
+@keyframes m-beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.28); } 55% { transform: scale(.92); } }
+@keyframes m-shine { 0% { transform: translateX(-130%) skewX(-18deg); } 22%, 100% { transform: translateX(380%) skewX(-18deg); } }
+@keyframes m-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes m-flow { 60%, 100% { transform: translateX(100%); } }
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes m-ripple { 0% { opacity: .55; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes m-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+@keyframes m-nav { 0% { transform: scale(.7); } 60% { transform: scale(1.18) rotate(-6deg); } 100% { transform: none; } }

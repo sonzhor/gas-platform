@@ -1,0 +1,15 @@
+/* Кнопка озвучки: только токены GAS */
+:root:root .speak { position: relative; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--green); box-shadow: 0 3px 0 var(--line); transition: border-color .2s, transform .15s; }
+:root:root .speak:hover { border-color: var(--green); }
+:root:root .speak:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+:root:root .speak.load, :root:root .speak.play { border-color: var(--green); background: var(--green-l); }
+.speak::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+.speak.load::after { border-top-color: var(--green); }
+@media (prefers-reduced-motion: no-preference) {
+  .speak.load::after { animation: speak-spin .8s linear infinite; }
+  .speak.play::after { border-color: var(--green); animation: speak-wave 1.2s ease-out infinite; }
+}
+@keyframes speak-spin { to { transform: rotate(360deg); } }
+@keyframes speak-wave { from { opacity: .8; } to { opacity: 0; transform: scale(1.45); } }
+.q-speak { display: flex; justify-content: flex-start; margin: -8px 0 12px; }
+.ai-msg .speak, :root:root .ai-msg .speak { width: 30px; height: 30px; margin: 6px 0 0; display: grid; }

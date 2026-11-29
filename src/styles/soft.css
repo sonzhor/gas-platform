@@ -1,0 +1,20 @@
+/* Мягкий слой: плавные кривые (без перелёта), без градиентов и свечения. Скорость анимаций — как в оригинале. */
+:root {
+  --m-out: cubic-bezier(.25, .6, .3, 1);
+  --m-spring: cubic-bezier(.3, .7, .35, 1);
+}
+:root:root .btn::after, :root:root .hero2-go::after,
+:root:root .bar i::after, :root:root .jp-mc-bar i::after, :root:root .jp-path-bar i::after, :root:root .lesson .top .bar i::after,
+.fx-aurora, .fx-beam, .pro-modal .pro-hero::before, .world::after,
+.world .jp-node.cur .jp-ring::after { display: none !important; animation: none !important; }
+:root:root .btn:not(.ghost):not(:disabled)::after { display: none !important; }
+.w-glow, .w-twinkle { animation: none !important; opacity: 1 !important; }
+.world[data-world='space'] .w-steps i, .world[data-world='summit'] .w-steps i { box-shadow: none; }
+.lesson .result > .mascot, .pr-hero .mascot, .w-gas { filter: none; }
+:root:root .a11y-fab { display: none !important; }
+@keyframes w-bob { 50% { transform: translateY(-2px); } }
+@keyframes w-float { 50% { transform: translateY(-3px); } }
+@keyframes w-sway { 50% { transform: rotate(2.5deg); } }
+/* маскот: без пружинного перелёта и «дыхания» объёма */
+@keyframes g2-in { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes g2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }

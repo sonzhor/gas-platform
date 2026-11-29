@@ -1,0 +1,33 @@
+/* GAS AI: кнопка и окно чата. Плоский дизайн, без свечения и градиентов. */
+/* Кнопка: зелёный круг с «бортиком» как у кнопок приложения, Гас в белом круге, метка AI */
+:root:root:root .ai-fab { width: 58px; height: 58px; background: var(--green); border: 0; box-shadow: 0 4px 0 var(--green-d, #15803d); }
+:root:root:root .ai-fab::before { display: none; }
+:root:root:root .ai-fab-face { width: 44px; height: 44px; border-radius: 50%; background: #fff; overflow: hidden; }
+:root:root:root .ai-fab-face .mascot { transform: translateY(2px); }
+:root:root:root .ai-fab-badge { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--card); color: var(--green-d, #15803d); border: 2px solid var(--green); font-size: .64rem; font-weight: 900; letter-spacing: .03em; transition: opacity .2s; }
+:root:root:root .ai-fab.on .ai-fab-badge { opacity: 0; }
+:root:root:root .ai-fab:hover { transform: none; }
+:root:root:root .ai-fab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-d, #15803d); }
+:root:root:root .ai-fab-spark { display: none; }
+
+/* Окно: спокойное появление без пружины */
+.ai-back { display: none; }
+:root:root:root .ai-win { border-radius: 20px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .28); transform: translateY(12px); transform-origin: bottom right;
+  transition: opacity .2s ease-out, transform .24s cubic-bezier(.2, .8, .2, 1), visibility 0s .24s; }
+:root:root:root .ai-win.open { transform: none; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .28); transition-delay: 0s; }
+.ai-grab { display: none; }
+
+/* Телефон: окно — нижняя шторка на всю ширину, удобно большим пальцем */
+@media (max-width: 520px) {
+  .ai-back { display: block; position: fixed; inset: 0; z-index: 298; background: rgba(0, 0, 0, .38); opacity: 0; pointer-events: none; transition: opacity .22s ease-out; }
+  .ai-back.open { opacity: 1; pointer-events: auto; }
+  :root:root:root .ai-win { z-index: 300; left: 0; right: 0; bottom: 0; width: auto; height: min(88dvh, 720px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; transform: translateY(100%); opacity: 1;
+    transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; box-shadow: none; }
+  :root:root:root .ai-win.open { transform: none; }
+  :root:root:root .ai-fab.on { opacity: 0; pointer-events: none; }
+  .ai-grab { display: block; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
+  .ai-head { padding-top: 18px; }
+  .ai-in { padding-bottom: 4px; }
+  .ai-note { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}

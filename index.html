@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f1f6f3" />
+    <script src="/theme-init.js"></script>
+    <meta name="description" content="Изучай географию за 5 минут в день. Интерактивная карта мира, уроки, XP и серии как в Duolingo." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="GAS" />
+    <title>GAS — география за 5 минут</title>
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <!-- Заставка: видна сразу, ещё до загрузки скриптов. Приложение плавно убирает её, когда готово (src/main.jsx). -->
+    <style>
+      #boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#f1f6f3;color:#0f1a14;font-family:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s .5s}
+      [data-theme=dark] #boot{background:#111e1d;color:#e8f0eb}
+      #boot .bt{display:grid;justify-items:center;gap:12px;opacity:0;transform:translateY(10px);animation:bt-in .7s cubic-bezier(.22,1,.36,1) .15s forwards}
+      #boot .bt-m{position:relative;width:136px;height:136px;margin-bottom:6px}
+      #boot .bt-m svg{display:block;width:100%;height:100%;overflow:visible}
+      #boot .bt-body{animation:bt-float 3.4s ease-in-out infinite;transform-origin:60px 110px}
+      #boot .bt-shadow{animation:bt-shadow 3.4s ease-in-out infinite;transform-origin:60px 114px}
+      #boot .bt-spin{animation:bt-spin 16s linear infinite}
+      #boot .bt-arm{animation:bt-wave 1.6s ease-in-out infinite;transform-origin:103px 62px}
+      #boot .bt-eyes{animation:bt-blink 4.6s infinite;transform-origin:60px 54px}
+      #boot .bt-name{display:flex;align-items:baseline;font-size:2.7rem;font-weight:900;letter-spacing:-.045em;line-height:1}
+      #boot .bt-name i{width:.2em;height:.2em;margin-left:.06em;border-radius:50%;background:#16a34a}
+      #boot .bt-sub{margin:0;font-size:.95rem;font-weight:600;opacity:.62;text-align:center}
+      #boot .bt-track{position:relative;width:132px;height:4px;margin-top:10px;border-radius:99px;overflow:hidden;background:rgba(15,34,54,.1)}
+      [data-theme=dark] #boot .bt-track{background:rgba(232,240,235,.14)}
+      #boot .bt-track i{position:absolute;inset:0 auto 0 0;width:38%;border-radius:inherit;background:#16a34a;animation:bt-load 1.4s cubic-bezier(.65,0,.35,1) infinite}
+      #boot .bt-slow{display:none;justify-items:center;gap:10px;margin-top:6px;max-width:280px;text-align:center;font-size:.9rem;line-height:1.45}
+      #boot .bt-slow button{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:#16a34a;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+      #boot.slow .bt-slow{display:grid}
+      #boot.out{opacity:0;visibility:hidden}
+      #boot.out .bt{transform:scale(.97);transition:transform .5s cubic-bezier(.4,0,.2,1)}
+      @keyframes bt-in{to{opacity:1;transform:none}}
+      @keyframes bt-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+      @keyframes bt-shadow{0%,100%{transform:scaleX(1);opacity:.1}50%{transform:scaleX(.82);opacity:.06}}
+      @keyframes bt-spin{to{transform:translateX(-96px)}}
+      @keyframes bt-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+      @keyframes bt-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+      @keyframes bt-load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+      @media (prefers-reduced-motion:reduce){#boot .bt,#boot *{animation:none!important}#boot .bt{opacity:1;transform:none}#boot .bt-track i{width:100%;opacity:.5}}
+    </style>
+    <div id="boot" role="status" aria-live="polite" aria-label="Загрузка GAS">
+      <div class="bt">
+        <div class="bt-m" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><clipPath id="bt-clip"><circle cx="60" cy="60" r="46"/></clipPath></defs>
+            <ellipse class="bt-shadow" cx="60" cy="114" rx="26" ry="3.4" fill="#000" opacity=".1"/>
+            <g class="bt-body">
+              <path d="M17 70 Q9 78 13 88" fill="none" stroke="#3b8fe0" stroke-width="7" stroke-linecap="round"/><circle cx="13" cy="90" r="5.4" fill="#3b8fe0"/>
+              <g class="bt-arm"><path d="M103 62 Q115 52 111 38" fill="none" stroke="#3b8fe0" stroke-width="7" stroke-linecap="round"/><circle cx="111" cy="36" r="5.4" fill="#3b8fe0"/></g>
+              <circle cx="60" cy="60" r="46" fill="#3b8fe0"/>
+              <g clip-path="url(#bt-clip)">
+                <g class="bt-spin">
+                  <path id="bt-land" d="M6 50 C9 30 30 20 46 28 C54 34 47 46 37 50 C29 58 23 68 15 64 C9 62 5 57 6 50Z M70 72 C82 64 102 70 100 86 C98 98 78 102 68 94 C62 88 62 78 70 72Z M78 26 C88 22 98 30 92 38 C86 44 72 36 78 26Z" fill="#4fc77f"/>
+                  <use href="#bt-land" x="96"/>
+                  <g fill="#fff" opacity=".8"><path d="M20 88 q4 -6 10 -3 q4 -5 10 0 q5 1 3 5 h-24 q-3 -1 1 -2z"/><path d="M70 22 q3 -5 8 -3 q4 -4 9 0 q4 1 2 4 h-20 q-2 -1 1 -1z"/><path d="M116 88 q4 -6 10 -3 q4 -5 10 0 q5 1 3 5 h-24 q-3 -1 1 -2z"/><path d="M166 22 q3 -5 8 -3 q4 -4 9 0 q4 1 2 4 h-20 q-2 -1 1 -1z"/></g>
+                </g>
+              </g>
+              <path d="M60 15 V5" stroke="#1d7f49" stroke-width="3" stroke-linecap="round"/>
+              <path d="M60 7 C49 -3 40 6 50 11 C55 13 59 10 60 7Z" fill="#4fc77f"/><path d="M60 7 C71 -3 80 6 70 11 C65 13 61 10 60 7Z" fill="#35b26a"/>
+              <ellipse cx="34" cy="67" rx="6" ry="3.6" fill="#ff8fa8" opacity=".55"/><ellipse cx="86" cy="67" rx="6" ry="3.6" fill="#ff8fa8" opacity=".55"/>
+              <g class="bt-eyes">
+                <ellipse cx="46" cy="54" rx="8.4" ry="9.6" fill="#fff"/><circle cx="46.6" cy="55" r="5.6" fill="#0f2236"/><circle cx="48.6" cy="52.2" r="2.1" fill="#fff"/>
+                <ellipse cx="74" cy="54" rx="8.4" ry="9.6" fill="#fff"/><circle cx="74.6" cy="55" r="5.6" fill="#0f2236"/><circle cx="76.6" cy="52.2" r="2.1" fill="#fff"/>
+              </g>
+              <path d="M37 39 Q46 35 55 38 M65 38 Q74 35 83 39" fill="none" stroke="#0f2236" stroke-width="3" stroke-linecap="round"/>
+              <path d="M50 70 Q60 80 70 70" fill="none" stroke="#0f2236" stroke-width="3.4" stroke-linecap="round"/>
+            </g>
+            <circle class="bt-moon" r="5.2" fill="#e9eef5" stroke="#b8c4d3" stroke-width="1.2"><animateMotion dur="9s" repeatCount="indefinite" path="M60 62 m-56 0 a56 15 -12 1 0 112 0 a56 15 -12 1 0 -112 0"/></circle>
+          </svg>
+        </div>
+        <div class="bt-name">GAS<i></i></div>
+        <p class="bt-sub" id="bt-sub">География за 5 минут в день</p>
+        <div class="bt-track" aria-hidden="true"><i></i></div>
+        <div class="bt-slow"><span id="bt-slow-t">Загрузка идёт дольше обычного. Проверьте подключение к интернету.</span><button type="button" id="bt-retry" onclick="location.reload()">Обновить</button></div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var b = document.getElementById('boot'), l = 'ru'
+        try { l = localStorage.getItem('gas-lang') || 'ru' } catch (e) {}
+        var T = { kk: ['Күніне 5 минут география', 'Жүктеу әдеттегіден ұзаққа созылды. Интернетті тексеріңіз.', 'Жаңарту'],
+                  en: ['Geography in 5 minutes a day', 'Loading is taking longer than usual. Check your internet connection.', 'Reload'] }[l]
+        if (T) { document.getElementById('bt-sub').textContent = T[0]; document.getElementById('bt-slow-t').textContent = T[1]; document.getElementById('bt-retry').textContent = T[2] }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { var m = b.querySelector('.bt-moon'); if (m) m.remove() }
+        // долгая загрузка или не загрузился скрипт — показываем понятное сообщение с кнопкой
+        window.__bootSlow = setTimeout(function () { b.classList.add('slow') }, 12000)
+        addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') b.classList.add('slow') }, true)
+      })()
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

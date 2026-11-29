@@ -1,0 +1,98 @@
+/* Визуальные эффекты v2. Подключается последним. Всё движение — только при prefers-reduced-motion: no-preference. */
+
+/* ───── Живой фон ───── */
+.fx-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fx-aurora { position: absolute; width: 80vmax; height: 80vmax; border-radius: 50%; filter: blur(60px); opacity: .55; }
+.fx-aurora.a1 { left: -30vmax; top: -34vmax; background: radial-gradient(circle, #4ade80, transparent 62%); }
+.fx-aurora.a2 { right: -36vmax; top: 18vh; background: radial-gradient(circle, #38bdf8, transparent 62%); opacity: .45; }
+.fx-aurora.a3 { left: 0; bottom: -46vmax; background: radial-gradient(circle, #facc15, transparent 62%); opacity: .3; }
+.fx-dot { position: absolute; border-radius: 50%; opacity: .35; }
+.fx-dot.g { background: #22c55e; } .fx-dot.b { background: #38bdf8; } .fx-dot.y { background: #facc15; }
+:root[data-theme='dark'] .fx-aurora { opacity: .18; }
+:root[data-theme='dark'] .fx-dot { opacity: .25; }
+/* старый фон страниц делаем прозрачным, чтобы сияние было видно; цвет фона остаётся на body */
+:root:root .app, :root:root .app.focus { background: transparent; }
+
+/* ───── Луч по рамке ───── */
+@property --fx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.fx-beam { position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--fx-a), transparent 0 70%, var(--b1) 82%, var(--b2) 92%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* ───── Звёздочки у текста ───── */
+.fx-sparkles { position: relative; display: inline-block; }
+.fx-star { position: absolute; width: 14px; height: 14px; margin: -7px; pointer-events: none; opacity: 0; }
+
+/* ───── Волна от нажатия ───── */
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: 0; transform: scale(0); }
+
+/* ───── Всплеск и летящий XP ───── */
+.fx-burst { position: fixed; z-index: 400; width: 0; height: 0; pointer-events: none; }
+.fx-burst i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--c); }
+.fx-burst i.star { border-radius: 2px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 14px; height: 14px; margin: -7px; }
+.fx-float { position: fixed; z-index: 401; pointer-events: none; transform: translate(-50%, 0); font-size: 1.15rem; font-weight: 900; color: var(--green); text-shadow: 0 2px 0 #fff, 0 0 12px rgba(34, 197, 94, .45); white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-aurora.a1 { animation: fx-drift1 22s ease-in-out infinite alternate; }
+  .fx-aurora.a2 { animation: fx-drift2 28s ease-in-out infinite alternate; }
+  .fx-aurora.a3 { animation: fx-drift1 34s ease-in-out infinite alternate-reverse; }
+  .fx-dot { animation: fx-rise linear infinite; }
+  .fx-beam { animation: fx-beam var(--bd, 5s) linear infinite; }
+  .fx-star { animation: fx-star 1.6s ease-in-out infinite; }
+  .fx-ripple { animation: fx-ripple .65s cubic-bezier(.22, 1, .36, 1) forwards; }
+  .fx-burst i { animation: fx-burst .9s cubic-bezier(.22, 1, .36, 1) forwards; }
+  .fx-float { animation: fx-float 1.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-beam, .fx-star, .fx-ripple, .fx-burst, .fx-float { display: none; } }
+
+@keyframes fx-drift1 { to { transform: translate(18vw, 14vh) scale(1.15); } }
+@keyframes fx-drift2 { to { transform: translate(-16vw, 22vh) scale(.9); } }
+@keyframes fx-rise { 0% { transform: translateY(0) translateX(0); opacity: 0; } 15% { opacity: .35; } 85% { opacity: .35; } 100% { transform: translateY(-40vh) translateX(20px); opacity: 0; } }
+@keyframes fx-beam { to { --fx-a: 360deg; } }
+@keyframes fx-star { 0%, 100% { opacity: 0; transform: scale(0) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+@keyframes fx-ripple { 0% { opacity: .22; transform: scale(0); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes fx-burst { 0% { transform: translate(0, 0) scale(var(--s)); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0) rotate(160deg); opacity: 0; } }
+@keyframes fx-float { 0% { opacity: 0; transform: translate(-50%, 0) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -22px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
+
+/* ───── Полировка поверх старых слоёв ───── */
+/* стеклянная нижняя навигация */
+:root:root:root nav[aria-label] { background: color-mix(in srgb, var(--card) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+/* «пилюля» под активной вкладкой */
+:root:root:root:root nav[aria-label] .nb-item .nb-ico { position: relative; }
+:root:root:root:root nav[aria-label] .nb-item.on .nb-ico::before { content: ''; display: block; position: absolute; inset: -5px -14px; z-index: -1; border-radius: 99px; background: var(--green-l); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:root:root:root nav[aria-label] .nb-item.on .nb-ico::before { animation: fx-pill .45s cubic-bezier(.34, 1.56, .64, 1); }
+  /* огонёк серии мерцает */
+  :root .sc svg { animation: fx-flame 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* карточки приподнимаются под курсором */
+  @media (hover: hover) and (pointer: fine) {
+    :root:root :is(.action-row, .jp-mc, .pr-stat, .orbit-card, .card.list) { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s; }
+    :root:root :is(.action-row, .jp-mc, .pr-stat):hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(16, 40, 30, .35); }
+  }
+  /* все полоски прогресса с бегущим бликом */
+  :root .bar i, :root .jp-mc-bar i, :root .jp-path-bar i { position: relative; overflow: hidden; }
+  :root .bar i::after, :root .jp-mc-bar i::after, :root .jp-path-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transform: translateX(-100%); animation: m-flow 2.6s ease-in-out infinite; }
+}
+@keyframes fx-pill { from { transform: scale(.3); opacity: 0; } }
+@keyframes fx-flame { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.12, 1.18) rotate(3deg); } }
+
+/* ───── Фирменный блок бокового меню: живой Гас и знак вместо старой картинки-логотипа ───── */
+.nb-brand { display: none; }
+@media (min-width: 960px) {
+  :root:root:root .app > nav[aria-label]::before { content: none; display: none; }
+  .nb-brand { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 10px 12px; border-radius: 20px;
+    background: color-mix(in srgb, var(--green) 10%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line)); }
+  .nb-brand-orb { display: grid; place-items: center; width: 50px; height: 50px; flex: none; border-radius: 16px; background: var(--card); box-shadow: 0 6px 16px -8px rgba(22, 100, 60, .45); }
+  .nb-brand-txt { display: grid; gap: 1px; min-width: 0; }
+  .nb-brand-txt .wordmark-text { font-weight: 900; letter-spacing: -.04em; color: var(--text); line-height: 1; }
+  .nb-brand-txt small { font-size: .7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+}
+
+/* блоки, где бежит луч */
+/* .ai-win сюда не входит: окно чата закреплено (position: fixed), луч ложится по его рамке и так */
+:root:root :is(.hero2, .pro-modal, .ladder, .orbit-wrap) { position: relative; }
+:root:root .ai-win.open { box-shadow: 0 24px 60px -20px rgba(16, 60, 40, .45), var(--shadow); }
+/* свечение вокруг крупного Гаса на итогах */
+.lesson .result > .mascot, .pr-hero .mascot { filter: drop-shadow(0 10px 18px rgba(49, 149, 236, .35)); }

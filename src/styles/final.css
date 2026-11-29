@@ -1,0 +1,130 @@
+/* ════════════════════════════════════════════════════════════════════
+   final.css — подключается последним.
+   1) Навигация: без фона, свечения и градиентов. Активный пункт отмечен
+      только цветом иконки и подписи.
+   2) Окно Pro: тонкая доработка существующих классов (внизу файла).
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ───────── 1. Навигация ───────── */
+:root:root:root nav[aria-label] .nb-item,
+:root:root:root nav[aria-label] .nb-item:hover,
+:root:root:root nav[aria-label] .nb-item:active,
+:root:root:root nav[aria-label] .nb-item.on,
+:root:root:root nav[aria-label] .nb-item.on:hover {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root:root:root nav[aria-label] .nb-item { color: var(--muted); transition: color .15s; }
+:root:root:root nav[aria-label] .nb-item.on { color: var(--green-d); }
+:root[data-theme='dark']:root:root nav[aria-label] .nb-item.on { color: var(--green-t, var(--green)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):root:root nav[aria-label] .nb-item.on { color: var(--green-t, var(--green)); }
+}
+@media (hover: hover) {
+  :root:root:root nav[aria-label] .nb-item:not(.on):hover { color: var(--text); }
+}
+/* убираем капсулу под иконкой и боковую полоску в десктопном сайдбаре */
+:root:root:root nav[aria-label] .nb-ico::before,
+:root:root:root nav[aria-label] .nb-item::after,
+:root:root:root nav[aria-label] .nb-item.on::after,
+:root:root:root nav[aria-label] .nb-item.on .nb-ico::before { content: none; display: none; background: none; }
+:root:root:root nav[aria-label] .nb-item.on .nb-ico { transform: none; filter: none; }
+:root:root:root nav[aria-label] .nb-lbl { font-weight: 700; }
+:root:root:root nav[aria-label] .nb-item.on .nb-lbl { font-weight: 800; }
+:root:root:root nav[aria-label] .nb-item:focus-visible { outline: 2px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: -4px; border-radius: 12px; }
+
+/* ───────── 2. Окно Pro: доработка существующей основы ─────────
+   Разметка и структура прежние. Плоский стиль, без градиентов и свечения. */
+.pro-modal { --pm-ink: #b45309; --pm-tint: color-mix(in srgb, #f59e0b 12%, var(--card)); }
+:root[data-theme='dark'] .pro-modal { --pm-ink: #fbbf24; --pm-tint: color-mix(in srgb, #f59e0b 17%, var(--card)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pro-modal { --pm-ink: #fbbf24; --pm-tint: color-mix(in srgb, #f59e0b 17%, var(--card)); }
+}
+
+/* шапка: квадратная, без скруглений */
+:root:root:root .pro-modal .pro-hero { gap: 6px 18px; padding: 34px 60px 28px 22px; border-radius: 0; }
+:root:root:root .pro-modal .pro-mascot { width: 92px; height: 92px; border-radius: 28px; background: rgba(255, 255, 255, .38); }
+:root:root:root .pro-modal .pro-hero h1 { font-size: 2.15rem; letter-spacing: -.04em; }
+:root:root:root .pro-modal .pro-hero p { font-size: .95rem; }
+:root:root:root .pro-modal .pro-hero .pro-on { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #fff; color: #15803d; font-size: .82rem; font-weight: 800; }
+
+:root:root:root .pro-modal .pro-stats { position: static; margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+:root:root:root .pro-modal .pro-stats span + span { border-left: 1px solid var(--line); }
+:root:root:root .pro-modal .pro-stats b { color: var(--pm-ink); font-size: 1.7rem; line-height: 1.1; }
+:root:root:root .pro-modal .pro-stats span { font-size: .74rem; }
+
+/* вкладки: сегментный переключатель */
+:root:root:root .pro-modal .pro-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 18px 0 0; padding: 4px; border: 0; border-radius: 15px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+:root:root:root .pro-modal .pro-tabs button { min-height: 40px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-weight: 800; box-shadow: none; }
+:root:root:root .pro-modal .pro-tabs button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+
+:root:root:root .pro-modal .pro-sub { margin: 30px 0 12px; }
+.pro-pitch { margin-top: 28px; }
+.pro-pitch h2 { font-size: 1.34rem; }
+
+/* «как это устроено» */
+.pro-flow .n { background: var(--pm-tint); color: var(--pm-ink); box-shadow: inset 0 0 0 1.5px #f59e0b; }
+
+/* «что вы получаете»: плитки в тон шапки, аккуратные разделители */
+:root:root:root .pro-modal .features li { padding: 16px 0; }
+:root:root:root .pro-modal .features .tile { width: 40px; height: 40px; border-radius: 12px; background: var(--pm-tint); color: var(--pm-ink); }
+
+/* пример задачи */
+.pro-try { border: 1px solid var(--line); background: var(--card); }
+.pro-try li { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.pro-try li.ok { box-shadow: inset 0 0 0 1.5px var(--green); }
+
+/* сравнение: колонка Pro выделена, галочки — иконки */
+:root:root:root .pro-modal .pro-cmp { border: 1px solid var(--line); background: var(--card); }
+:root:root:root .pro-modal .pro-cmp .row { border-top: 1px solid var(--line); }
+.pro-cmp .head, .pro-cmp .row { padding-block: 12px; }
+.pro-cmp b { display: grid; place-items: center; }
+.pro-cmp .row b.gold, .pro-cmp .head b.gold { margin-block: -12px; background: var(--pm-tint); color: var(--pm-ink); }
+.pro-cmp .dash { color: var(--muted); opacity: .5; }
+
+/* вопросы и темы */
+:root:root:root .pro-modal .pro-faq details { border: 1px solid var(--line); background: var(--card); }
+.pro-topics { border-radius: 16px; }
+
+/* низ окна: тарифы */
+:root:root:root .pro-foot { padding-top: 16px; border-top: 1px solid var(--line); box-shadow: none; background: var(--card); }
+:root:root:root .pro-foot .plans { gap: 10px; }
+:root:root:root .pro-foot .plans button { min-height: 72px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; }
+:root:root:root .pro-foot .plans button.on { border-color: #f59e0b; background: var(--pm-tint); }
+:root:root:root .pro-foot .plans button b { font-size: 1.08rem; font-weight: 900; }
+:root:root:root .pro-foot .plans button em { color: var(--pm-ink); }
+:root:root:root .pro-modal .plans button svg { top: 12px; right: 12px; color: var(--pm-ink); }
+:root:root:root .pro-modal .plans button[data-badge]::after { top: -10px; padding: 2px 9px; font-size: .64rem; font-weight: 900; letter-spacing: .03em; }
+:root:root:root .pro-foot .note { color: var(--muted); }
+
+/* ───────── 3. Загрузка программы: минимализм с характером ───────── */
+:root:root:root .pb { gap: 24px; }
+:root:root:root .pb-hero { width: 176px; height: 176px; }
+.pb-ring circle { transition: stroke .5s ease; }
+:root:root:root .pb-ring .trk { stroke: color-mix(in srgb, var(--muted) 22%, transparent); stroke-width: 3; }
+:root:root:root .pb-ring .fil { stroke: var(--c); stroke-width: 4; transition: stroke-dasharray 1s cubic-bezier(.22, 1, .36, 1), stroke .5s ease; }
+.pb-orbit { position: absolute; inset: -22px; width: calc(100% + 44px); height: calc(100% + 44px); animation: pb-orbit 9s linear infinite; }
+.pb-orbit .o-ring { fill: none; stroke: color-mix(in srgb, var(--muted) 38%, transparent); stroke-width: .5; stroke-dasharray: .4 2.4; stroke-linecap: round; }
+.pb-orbit .o-dot { fill: var(--c); transition: fill .5s ease; }
+@keyframes pb-orbit { to { transform: rotate(360deg); } }
+.pb.finished .pb-orbit, .pb.failed .pb-orbit { animation-play-state: paused; opacity: .35; transition: opacity .6s ease; }
+.pb.finished .pb-ring { animation: pb-done .7s cubic-bezier(.22, 1, .36, 1); }
+@keyframes pb-done { 50% { transform: scale(1.045); } }
+:root:root:root .pb-gas { display: block; }
+:root:root:root .pb-head { gap: 6px; min-height: 80px; }
+:root:root:root .pb-h { font-size: 1.4rem; font-weight: 800; }
+:root:root:root .pb-cap { max-width: 30ch; font-size: .92rem; font-weight: 600; }
+
+.pb-steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.pb-dot { display: flex; align-items: center; }
+.pb-dot + .pb-dot::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--line); transition: background .5s ease; }
+.pb-dot.done + .pb-dot::before, .pb-dot.active::before { background: var(--c); }
+.pb-dot > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--muted); transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), background .4s ease, border-color .4s ease, color .4s ease; }
+.pb-dot.active > span { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); transform: scale(1.12); }
+.pb-dot.done > span { border-color: var(--c); background: var(--c); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .pb-orbit, .pb.finished .pb-ring { animation: none; }
+  .pb-dot > span, .pb-ring .fil { transition-duration: .01s; }
+}

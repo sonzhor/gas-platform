@@ -1,0 +1,15 @@
+/* Заставка внутри приложения — копия стартовой из index.html (#boot) */
+:root:root .app.splash.bt-wrap { display: grid; place-items: center; min-height: 100dvh; padding: 24px; background: transparent; color: var(--text); }
+.bt-wrap .bt { display: grid; justify-items: center; gap: 12px; }
+.bt-wrap .bt-m { width: 136px; height: 136px; margin-bottom: 6px; }
+.bt-wrap .bt-m .mascot { width: 136px; height: 136px; animation: none; }
+.bt-wrap .bt-name { display: flex; align-items: baseline; font-size: 2.7rem; font-weight: 900; letter-spacing: -.045em; line-height: 1; }
+.bt-wrap .bt-name i { width: .2em; height: .2em; margin-left: .06em; border-radius: 50%; background: var(--green); }
+.bt-wrap .bt-sub { margin: 0; font-size: .95rem; font-weight: 600; opacity: .62; text-align: center; }
+.bt-wrap .bt-track { position: relative; width: 132px; height: 4px; margin-top: 10px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.bt-wrap .bt-track i { position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: inherit; background: var(--green); }
+@media (prefers-reduced-motion: no-preference) {
+  .bt-wrap .bt-track i { animation: bt-load 1.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .bt-wrap .bt-track i { width: 100%; opacity: .5; } }
+@keyframes bt-load { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }

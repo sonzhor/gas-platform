@@ -1,0 +1,49 @@
+/* Раздел «Аккаунт» в настройках */
+.acc { display: grid; gap: 12px; }
+.acc-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; padding: 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); }
+.acc-av { grid-row: span 2; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--green-l); color: var(--green-d, var(--green)); font-size: 1.5rem; font-weight: 900; }
+.acc-who { display: grid; gap: 1px; min-width: 0; }
+.acc-who b { font-size: 1.1rem; font-weight: 900; }
+.acc-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.acc-meta span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 10%, transparent); color: var(--soft); font-size: .74rem; font-weight: 700; }
+.acc-pro { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--card); }
+.acc-pro.on { border-color: color-mix(in srgb, var(--gold, #f59e0b) 50%, var(--line)); background: color-mix(in srgb, var(--gold, #f59e0b) 8%, var(--card)); }
+.acc-pro .acc-ico { color: var(--gold, #f59e0b); background: color-mix(in srgb, var(--gold, #f59e0b) 14%, transparent); }
+.acc-pro .btn.small { width: auto; min-height: 40px; padding: 0 14px; font-size: .86rem; flex: none; }
+.acc-group { padding: 4px; }
+:root:root .acc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; border-radius: 14px; text-align: left; background: none; box-shadow: none; }
+:root:root .acc-row:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.acc-row + .acc-row { border-top: 1px solid var(--line); }
+.acc-ico { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: var(--green-l); color: var(--green-d, var(--green)); }
+.acc-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.acc-txt b { font-weight: 800; }
+.acc-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-row.danger .acc-ico { background: var(--red-l); color: var(--red); }
+.acc-row.danger b { color: var(--red); }
+:root:root .acc-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.acc-sheet .acc-field { display: grid; gap: 6px; font-size: .84rem; font-weight: 700; color: var(--soft); }
+.acc-sheet .acc-field input { min-height: 50px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); font-size: 1rem; }
+.acc-sheet .acc-field input:focus { outline: 0; border-color: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent); }
+.acc-sheet .hintline { font-size: .76rem; color: var(--muted); }
+.acc-sheet .hintline.ok { color: var(--green-d, var(--green)); } .acc-sheet .hintline.bad { color: var(--red); }
+.acc-chip { display: inline-flex; align-items: center; gap: 6px; justify-self: start; margin: 0; padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 10%, transparent); font-weight: 700; font-size: .85rem; }
+/* устройства: кнопка завершения сессии */
+.sess-row { display: flex; align-items: center; gap: 10px; }
+.sess-row > div { flex: 1; min-width: 0; }
+:root:root .sess-row .btn.small { width: auto; min-height: 36px; padding: 0 12px; font-size: .8rem; flex: none; }
+
+/* Демо GAS Pro */
+.pro-demo { display: grid; gap: 10px; }
+.pro-demo-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--gold, #f59e0b) 10%, var(--card)); border: 1.5px dashed color-mix(in srgb, var(--gold, #f59e0b) 50%, var(--line)); }
+.pro-demo-note svg { flex: none; color: var(--gold, #f59e0b); margin-top: 2px; }
+.pro-demo-note p { margin: 0; font-size: .88rem; line-height: 1.5; }
+.pro-demo .pro-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pro-demo .pro-sub small { font-size: .72rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+.pro-demo .pro-sub small.ok { background: color-mix(in srgb, var(--gold, #f59e0b) 18%, transparent); color: #b45309; }
+:root:root .pro-demo-lesson { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); text-align: left; }
+.pro-demo-lesson > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pro-demo-lesson:disabled, .pro-demo-off { opacity: .5; }
+.pro-demo-off { pointer-events: none; }
+.pro-demo-stats { padding: 12px; border-radius: 18px; border: 1.5px solid var(--line); }
+:root:root .lesson .top .chip.demo-pro { gap: 4px; background: color-mix(in srgb, var(--gold, #f59e0b) 16%, transparent); color: #b45309; font-weight: 900; }

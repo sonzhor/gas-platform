@@ -1,0 +1,74 @@
+/* Доступность. Подключается последним, чтобы перекрывать остальные слои. */
+
+/* размер текста: почти все размеры в rem, поэтому достаточно масштабировать корень */
+html { font-size: calc(100% * var(--fs, 1)); }
+
+/* ── Высокий контраст ── */
+:root[data-contrast='high']:not([data-theme='dark']) { --text: #000; --soft: #111; --muted: #2f3a34; --line: #6f7d75; --green: #0b6b2c; --green-d: #064d1f; --red: #b00012; --card: #fff; --bg: #fff; }
+:root[data-contrast='high'][data-theme='dark'] { --text: #fff; --soft: #f1f5f3; --muted: #d4ded8; --line: #9db0a5; --green: #4ade80; --red: #ff6b6b; --card: #000; --bg: #000; }
+:root[data-contrast='high'] :is(.card, .option, .sheet, .action-row, .jp-mc, .srow, .chip, .meta span, input, textarea) { border-width: 2px; border-color: var(--line); }
+:root[data-contrast='high'] :is(small, .hint-keys, .ai-note, .jp-cap small) { color: var(--muted); opacity: 1; }
+:root[data-contrast='high'] :is(button, a, input, textarea, [tabindex]):focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+:root[data-contrast='high'] a { text-decoration: underline; }
+:root[data-contrast='high'] .fx-ambient { display: none; }
+
+/* ── Цвета для дальтонизма (палитра Окабэ–Ито: синий / оранжевый различимы при всех частых типах) ── */
+:root[data-cvd='on'] { --green: #0072b2; --green-d: #005a8c; --green-l: #dcedf8; --red: #d55e00; --red-l: #fbe6d6; --success: #0072b2; --danger: #d55e00; }
+:root[data-cvd='on'][data-theme='dark'] { --green: #56b4e9; --green-d: #3b9bd3; --green-l: #0d2a3a; --red: #e69f00; --red-l: #3a2a0a; }
+/* состояние ответа дублируется значком, а не только цветом */
+:root[data-cvd='on'] .option:is(.right, .wrong) { position: relative; padding-right: 44px; }
+:root[data-cvd='on'] .option:is(.right, .wrong)::after { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; }
+:root[data-cvd='on'] .option.right::after { content: '✓'; background: var(--green); }
+:root[data-cvd='on'] .option.wrong::after { content: '✕'; background: var(--red); }
+:root[data-cvd='on'] .feedback.right { border-left: 6px solid var(--green); }
+:root[data-cvd='on'] .feedback.wrong { border-left: 6px dashed var(--red); }
+/* пройденные плитки на карте — синие */
+:root[data-cvd='on'] .world .jp-node.done .jp-disc { --t1: #3c9be0; --t2: #1f6fae; }
+
+/* ── Больше воздуха в тексте ── */
+:root[data-spacing='on'] body { letter-spacing: .02em; word-spacing: .08em; }
+:root[data-spacing='on'] :is(p, li, .text, .ai-msg, .option, .question) { line-height: 1.8; }
+
+/* ── Спокойный режим: без анимаций ── */
+:root[data-calm='on'] *, :root[data-calm='on'] *::before, :root[data-calm='on'] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+:root[data-calm='on'] :is(.fx-ambient, .fx-burst, .fx-float, .fx-beam, .fx-sparkles .fx-star) { display: none !important; }
+
+/* ── Кнопка и панель ── */
+:root:root .a11y-fab { position: fixed; right: 22px; bottom: calc(var(--nav-h, 64px) + 92px + env(safe-area-inset-bottom, 0px)); z-index: 118; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 6px 16px -8px rgba(16, 40, 30, .45); transition: transform .3s var(--m-spring, ease); }
+:root:root .a11y-fab:hover { transform: translateY(-2px); color: var(--green); }
+:root:root .a11y-fab:active { transform: scale(.92); }
+@media (max-width: 520px) { :root:root .a11y-fab { right: 17px; bottom: calc(var(--nav-h, 64px) + 84px + env(safe-area-inset-bottom, 0px)); } }
+@media (min-width: 960px) { :root:root .a11y-fab { bottom: calc(16px + 76px); } }
+
+.a11y { display: grid; gap: 16px; }
+.a11y-head { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
+.a11y-head h2 { margin: 0; font-size: 1.25rem; }
+.a11y-ico { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px; background: var(--green-l); color: var(--green); }
+.a11y-size { display: grid; gap: 10px; padding: 14px; border-radius: 18px; border: 1.5px solid var(--line); }
+.a11y-row-t { display: flex; justify-content: space-between; align-items: baseline; }
+.a11y-row-t em { font-style: normal; font-weight: 900; color: var(--green); }
+.a11y-slider { display: flex; align-items: center; gap: 12px; }
+.a11y-slider button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid var(--line); font-weight: 900; font-size: .85rem; line-height: 1; text-align: center; padding: 0; box-sizing: border-box; }
+.a11y-slider button.big { font-size: 1.3rem; }
+.a11y-slider button:disabled { opacity: .35; }
+.a11y-slider input { flex: 1; accent-color: var(--green); height: 28px; align-self: center; }
+.a11y-demo { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--muted) 9%, transparent); font-weight: 600; }
+.a11y-list .srow small { margin-top: 2px; }
+.a11y-swatch { display: flex; gap: 8px; }
+.a11y-swatch span { flex: 1; padding: 8px 10px; border-radius: 12px; font-weight: 800; text-align: center; color: #fff; }
+.a11y-swatch .ok { background: var(--green); } .a11y-swatch .no { background: var(--red); }
+.a11y-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+:root:root .a11y-list .srow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+:root:root .a11y-list .srow > div { flex: 1; min-width: 0; }
+:root:root .a11y .toggle { width: 52px; height: 30px; min-height: 30px; flex: none; padding: 0; }
+:root:root .a11y-foot .btn { width: 100%; }
+
+:root:root:root .a11y-foot .btn { width: 100%; min-height: 54px; height: 54px; padding: 0 12px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; }
+
+/* кнопки внизу панели: одна высота, одна линия, одинаковая «объёмная» тень */
+:root:root:root .a11y-foot { align-items: stretch; margin-top: 4px; }
+:root:root:root .a11y-foot .btn { margin: 0; min-height: 52px; height: 100%; display: inline-flex; align-items: center; justify-content: center; }
+:root:root:root .a11y-foot .btn.ghost { box-shadow: 0 4px 0 var(--line); }
+:root:root:root .a11y-foot .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+@media (max-width: 380px) { :root:root:root .a11y-foot { grid-template-columns: 1fr; } }
+:root:root:root .menu .srow > .a11y-ico { flex: none; width: 40px; max-width: 40px; height: 40px; padding: 0; }

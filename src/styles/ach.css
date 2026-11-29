@@ -1,0 +1,66 @@
+/* Награды и достижения */
+.badge3 { position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); flex: none; border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 58%, color-mix(in srgb, var(--c) 70%, #000));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), inset 0 2px 0 rgba(255, 255, 255, .35), 0 6px 14px -6px color-mix(in srgb, var(--c) 70%, transparent); }
+.badge3::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .45); pointer-events: none; }
+.badge3:not(.on) { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, var(--card)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 18%, transparent); }
+.badge3:not(.on)::after { border-color: color-mix(in srgb, var(--muted) 25%, transparent); }
+.badge3-lock { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--card); color: var(--muted); box-shadow: 0 0 0 2px var(--card), 0 1px 3px rgba(0, 0, 0, .15); }
+
+.ach3 { display: grid; gap: 16px; }
+.ach3-head { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); }
+.ach3-ring { position: relative; width: 66px; height: 66px; flex: none; }
+.ach3-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ach3-ring circle { fill: none; stroke: color-mix(in srgb, var(--muted) 16%, transparent); stroke-width: 6; }
+.ach3-ring circle.v { stroke: var(--green); stroke-linecap: round; stroke-dasharray: var(--p) 100; transition: stroke-dasharray .8s cubic-bezier(.22, 1, .36, 1); }
+.ach3-ring span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1; }
+.ach3-ring b { font-size: 1.25rem; font-weight: 900; } .ach3-ring small { font-size: .7rem; }
+.ach3-sum { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ach3-sum b { font-size: 1.05rem; font-weight: 900; }
+
+:root:root .ach3-next { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 20px; text-align: left; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, var(--line)); background: color-mix(in srgb, var(--c) 6%, var(--card)); }
+.ach3-next-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ach3-next-t small { font-size: .7rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.ach3-next em { font-style: normal; font-weight: 900; color: var(--c); }
+.ach3-bar { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 14%, transparent); overflow: hidden; }
+.ach3-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--green)); transition: width .8s cubic-bezier(.22, 1, .36, 1); }
+
+.ach3-cat h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; font-size: .8rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ach3-cat h3 small { margin-left: auto; font-size: .76rem; letter-spacing: 0; }
+.ach3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+:root:root .ach3-card { display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 0; padding: 14px 10px 12px; border-radius: 20px; text-align: center; border: 1.5px solid var(--line); background: var(--card); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), border-color .2s; }
+:root:root .ach3-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+.ach3-card b { font-size: .86rem; font-weight: 800; line-height: 1.25; }
+.ach3-card small { font-size: .72rem; color: var(--muted); }
+.ach3-card .ach3-bar { width: 80%; }
+.ach3-card.on { background: color-mix(in srgb, var(--c) 7%, var(--card)); border-color: color-mix(in srgb, var(--c) 30%, var(--line)); }
+.ach3-ok { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--c) !important; }
+.ach3-card:not(.on) b { color: var(--soft); }
+
+/* окно получения награды */
+.ach-unlock { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; padding: 24px; background: rgba(8, 20, 14, .45); backdrop-filter: blur(3px); }
+.ach-unlock-card { position: relative; display: grid; justify-items: center; gap: 8px; width: min(340px, 100%); padding: 30px 22px 20px; border-radius: 28px; background: var(--card); text-align: center; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .45); overflow: hidden; }
+.ach-unlock-card small { margin-top: 8px; font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.ach-unlock-card h2 { margin: 0; font-size: 1.4rem; }
+.ach-unlock-card p { margin: 0 0 8px; color: var(--soft); }
+.ach-unlock-card .btn { width: 100%; }
+.ach-unlock-rays { position: absolute; top: -60px; left: 50%; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 18%, transparent) 0 12deg, transparent 12deg 30deg); pointer-events: none; }
+.ach-unlock-spark { position: absolute; top: 76px; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--c); opacity: 0; transform: rotate(var(--a)) translateY(0); }
+.ach-unlock .badge3 { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ach3-card { animation: ach-in .45s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: var(--d); }
+  .ach3-card.on .badge3 { animation: ach-shine 4s ease-in-out infinite; }
+  .ach-unlock { animation: ach-fade .25s ease-out; }
+  .ach-unlock-card { animation: ach-pop .55s cubic-bezier(.34, 1.56, .64, 1); }
+  .ach-unlock .badge3 { animation: ach-badge .9s cubic-bezier(.34, 1.56, .64, 1) .1s backwards; }
+  .ach-unlock-rays { animation: ach-spin 14s linear infinite; }
+  .ach-unlock-spark { animation: ach-spark .9s cubic-bezier(.22, 1, .36, 1) .25s forwards; }
+}
+@keyframes ach-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes ach-shine { 0%, 85%, 100% { filter: none; } 92% { filter: brightness(1.25); } }
+@keyframes ach-fade { from { opacity: 0; } }
+@keyframes ach-pop { from { opacity: 0; transform: scale(.85) translateY(16px); } }
+@keyframes ach-badge { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.12) rotate(6deg); } 100% { transform: none; } }
+@keyframes ach-spin { to { transform: rotate(360deg); } }
+@keyframes ach-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-90px) scale(.4); } }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Icon } from './Icon'
+import QImage from './QImage'
 import { Mascot } from './Mascot'
 import { optLetter } from '../lib/i18n'
 import { play } from '../lib/sound'
@@ -23,18 +23,23 @@ export default function FixRound({ items, sound = true, onDone }) {
   const [right, setRight] = useState(0)
   const q = list[i]
   const isInput = q?.type === 'input'
-  const ok = picked !== null && (isInput ? checkTyped(q, picked, translateText) : picked === q.answer)
+  const [chosen, setChosen] = useState([])
+  const multi = q?.type === 'multi'
+  const correct = v => isInput ? checkTyped(q, v, translateText)
+    : multi ? v.length === q.answer.length && q.answer.every(i => v.includes(i))
+    : v === q.answer
+  const ok = picked !== null && correct(picked)
 
   const answer = (v) => {
     if (picked !== null) return
-    const good = isInput ? checkTyped(q, v, translateText) : v === q.answer
+    const good = correct(v)
     play(good ? 'ok' : 'bad', sound)
     if (good) setRight((r) => r + 1)
     setPicked(v)
   }
   const next = () => {
     if (i + 1 >= list.length) return onDone(right)
-    setI(i + 1); setPicked(null); setTyped('')
+    setI(i + 1); setPicked(null); setTyped(''); setChosen([])
   }
   if (!q) return null
 
@@ -42,6 +47,8 @@ export default function FixRound({ items, sound = true, onDone }) {
     <div className="pop fix-round">
       <small className="kicker"><Icon name="redo" size={14} /> {`Исправляем ошибки · ${i + 1}/${list.length}`}</small>
       <h2 className="question">{q.q}</h2>
+      {q.img && <QImage id={q.img} hideLabels={picked === null} />}
+      {multi && <small>{translateText('Выберите все верные')}</small>}
       {isInput ? (
         <form className="typed" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) answer(typed.trim()) }}>
           <input autoFocus value={typed} disabled={picked !== null} onChange={(e) => setTyped(e.target.value)} placeholder="Введите ответ" autoComplete="off" spellCheck="false" aria-label="Ваш ответ" className={picked === null ? '' : ok ? 'right' : 'wrong'} />
@@ -50,16 +57,20 @@ export default function FixRound({ items, sound = true, onDone }) {
       ) : (
         <div className="options" role="listbox" aria-label="Варианты ответа">
           {q.options.map((o, k) => {
-            const st = picked === null ? '' : k === q.answer ? 'right' : picked === k ? 'wrong' : 'dim'
-            return <button key={k} type="button" role="option" aria-selected={picked === k} className={`option ${st}`} disabled={picked !== null} onClick={() => answer(k)}><span>{optLetter(k)}</span>{o}</button>
+            const active = multi ? chosen.includes(k) : picked === k
+            const right = multi ? q.answer.includes(k) : k === q.answer
+            const st = picked === null ? active ? 'picked' : '' : right ? 'right' : active ? 'wrong' : 'dim'
+            const choose = () => multi ? setChosen(active ? chosen.filter(n => n !== k) : [...chosen, k]) : answer(k)
+            return <button key={k} type="button" role="option" aria-selected={active} className={`option ${st}`} disabled={picked !== null} onClick={choose}><span>{optLetter(k)}</span>{o}</button>
           })}
         </div>
       )}
+      {multi && picked === null && <button type="button" className="btn" disabled={!chosen.length} onClick={() => answer(chosen)}>Проверить</button>}
       {picked !== null && (
         <div className={`feedback ${ok ? 'right' : 'wrong'}`}>
           <div className="fb-head"><Mascot mood={ok ? 'happy' : 'think'} size={52} /><div><b>{ok ? 'Теперь верно' : 'Ещё не то'}</b></div></div>
           {!ok && isInput && <p>Правильный ответ: <b>{q.answers?.[0]}</b></p>}
-          {!ok && !isInput && <p>Верно: <b>{q.options[q.answer]}</b></p>}
+          {!ok && !isInput && <p>Верно: <b>{multi ? q.answer.map(k => translateText(q.options[k])).join(', ') : q.options[q.answer]}</b></p>}
           {!ok && !isInput && q.miss?.[q.options[picked]] && <p className="fb-miss">{q.miss[q.options[picked]]}</p>}
           {q.why && <p>{q.why}</p>}
           <button className="btn dark" onClick={next}>{i + 1 >= list.length ? 'Готово' : 'Дальше'}</button>

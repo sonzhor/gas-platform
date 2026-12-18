@@ -18,3 +18,46 @@
 /* маскот: без пружинного перелёта и «дыхания» объёма */
 @keyframes g2-in { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes g2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* Плоские кнопки и спокойная индикация текущего шага. */
+:root:root:root :is(.app.auth, .study-session, .learn, .blitz-hub, .ach-unlock) :is(.btn:not(.ghost), .hero2-go, .lp-go, .option, .hero-action) {
+  box-shadow: none;
+}
+:root:root:root :is(.app.auth, .study-session, .learn, .blitz-hub, .ach-unlock) :is(.btn, .hero2-go, .option):is(:active, [data-pressed]) { transform: scale(.985); }
+:root:root:root .learn .hero2-go-arr { animation: none; }
+:root:root:root .learn .hero2-go { background: color-mix(in srgb, var(--c) 68%, #10384c); }
+:root .learn .hero2-go-t :is(small,em) { color: white; }
+:root .learn .hero2-prog .bar { height: 6px; }
+:root .path-stats .sign-in { --c: var(--green); font-weight: 800; }
+:root:root:root .world { box-shadow: none; border-radius: 22px; }
+.world[data-world]::before, .world::after { display: none; }
+.world .jp-disc::after, .world .jp-chap-label b::after { display: none; }
+:root:root:root .world :is(.jp-cap b, .jp-chap-label b) { box-shadow: none; text-shadow: none; }
+:root:root:root .world .jp-disc::before { box-shadow: none; animation: none; }
+:root:root:root .world .jp-chap-label b { background: var(--card); color: var(--text); border: 0; border-radius: 10px; }
+.world .jp-hit, .world .jp-disc svg, .world .w-num { filter: none; }
+.world .jp-disc svg, .world .w-num { transform: none; }
+:root:root:root .world .jp-hit:is(:active, [data-pressed]) .jp-disc { transform: scale(.97); }
+:root:root:root .world .jp-node.open .jp-disc { color: #392307; }
+:root:root:root .world .jp-node.open .jp-disc.test { color: #2b1745; }
+:root:root:root .world .jp-node.open .jp-disc.read { color: #0a344a; }
+.topic-tools { display: flex; gap: 8px; }
+.topic-tools :is(label,button) {
+  display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 46px; border: 1px solid var(--line);
+  color: var(--soft); background: var(--card); border-radius: 14px; font-weight: 700;
+}
+.topic-tools label { flex: 1; min-width: 0; }
+.topic-tools label:focus-within { outline: 2px solid var(--green); }
+.topic-tools input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); }
+.topic-tools input:focus { outline: none; }
+.topic-tools button[aria-pressed="true"] { color: var(--text); border-color: var(--green); background: var(--green-l); }
+
+:root:root:root :is(.study-session, .learn, .blitz-hub) .btn.ghost:not(.danger) {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+:root:root:root .lesson.study-session .option {
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+}
+:root:root:root .lesson.study-session .option:is(.picked, .right) { border-color: var(--green); }
+:root:root:root .lesson.study-session .option.wrong { border-color: var(--red); }

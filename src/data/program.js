@@ -12,6 +12,7 @@ import { BULK_LESSONS } from './learn-bulk'
 import { DEPTH_LESSONS, DEPTH_BY_CHAPTER } from './learn-depth'
 import { levelOfChapter } from './levels'
 import { WHY_BOOST, Q_FIX } from './why-boost'
+import { flagQuestions } from './flags'
 import { READS } from './learn-reads'
 import { varyQuestion } from '../lib/vary'
 import { qKey, dueKeys, dueCount, skillHealth, MIN_EVIDENCE } from '../lib/srs'
@@ -132,7 +133,6 @@ const CHAPTER_FIG = {
 }
 
 // ───────── Индекс уроков ─────────
-// Собираем общий пул вопросов по префиксу модуля (globe-, cart-, …) для дополнения коротких уроков
 const allRaw = enrichLessons([...topics.flatMap((t) => t.lessons), ...olympiadLessons, ...NEW_LESSONS, ...BULK_LESSONS, ...MORE_LESSONS, ...EXTRA_LESSONS, ...KZ_LESSONS, ...DEPTH_LESSONS]) // + задания «порядок» и «пары», теория и новые задачи Pro
 // Усиливаем слабые пояснения и чиним неудачные формулировки (data/why-boost.js); текст и варианты ответа не трогаем
 for (const l of allRaw) for (const q of l.questions || []) {
@@ -140,50 +140,9 @@ for (const l of allRaw) for (const q of l.questions || []) {
   const w = WHY_BOOST.get(q.q)
   if (w && String(q.why || '').length < w.length) q.why = w
 }
-const rawById = new Map(allRaw.map((l) => [l.id, l]))
-const poolByPrefix = new Map()
-for (const l of allRaw) {
-  const prefix = (l.id || '').split('-')[0] || 'misc'
-  if (!poolByPrefix.has(prefix)) poolByPrefix.set(prefix, [])
-  for (const q of l.questions || []) poolByPrefix.get(prefix).push(q)
-}
-const MIN_Q = 8
-const padUsed = new Set() // вопрос добирает недостающие места только в одном уроке — без частых повторов
-function padQuestions(lesson) {
-  const qs = [...(lesson.questions || [])]
-  if (qs.length >= MIN_Q) return qs.map(varyQuestion)
-  const prefix = (lesson.id || '').split('-')[0] || 'misc'
-  const pool = poolByPrefix.get(prefix) || []
-  const seen = new Set(qs.map((q) => q.q))
-  for (const q of pool) {
-    if (qs.length >= MIN_Q) break
-    if (seen.has(q.q) || padUsed.has(q.q)) continue
-    seen.add(q.q); padUsed.add(q.q)
-    qs.push(q)
-  }
-  // пул опустел — разрешаем повтор, но берём вопросы из конца пула
-  for (const q of [...pool].reverse()) {
-    if (qs.length >= MIN_Q) break
-    if (seen.has(q.q)) continue
-    seen.add(q.q)
-    qs.push(q)
-  }
-  // если пула не хватило — берём из соседних префиксов
-  if (qs.length < MIN_Q) {
-    for (const [, p] of poolByPrefix) {
-      if (qs.length >= MIN_Q) break
-      for (const q of p) {
-        if (qs.length >= MIN_Q) break
-        if (seen.has(q.q)) continue
-        seen.add(q.q)
-        qs.push(q)
-      }
-    }
-  }
-  return qs.map(varyQuestion)
-}
-const index = new Map()
-for (const l of allRaw) index.set(l.id, { ...l, questions: padQuestions(l) })
+// Сохраняем авторские задания. Добор до восьми по префиксу id добавлял
+// вопросы о часовых поясах в тему сезонов и повторял их в соседних уроках.
+const index = new Map(allRaw.map(l => [l.id, { ...l, questions: l.questions.map(varyQuestion) }]))
 export const lessonById = (id) => index.get(id)
 
 // Уровень сложности урока: свой или по главе (см. data/levels.js). Поле не влияет на интерфейс.
@@ -215,30 +174,33 @@ const hasType = (l, types) => l.questions.some((q) => types.includes(q.type))
 const minutesOf = (l) => Math.max(1, Math.round((l.cards?.length ?? 0) * 0.8 + l.questions.length * 0.5))
 const noMap = (q) => !['map', 'mapid'].includes(q.type)
 
-// Контрольный набор: по кругу берём вопросы из разных уроков (не меньше 10)
-function mixTest(id, title, text, lessons, n, color, allowMap) {
-  const target = Math.max(n || 10, 10)
-  const pool = lessons.map((l) => freshFirst(l.questions.filter((q) => allowMap || noMap(q))))
-  const out = []
-  for (let i = 0; out.length < target && i < 24; i++) for (const p of pool) if (p[i] && out.length < target) out.push(p[i])
-  return { id, title, text, test: true, icon: 'trophy', color, questions: out }
+// В контрольной чередуем уроки. Сначала новые задания со всей главы,
+// потом знакомые. Текст вопроса может совпадать у разных флагов и карт.
+function sampleLessons(lessons, count, allowMap) {
+  const pool = lessons.map(l => l.questions.filter(q => allowMap || noMap(q)))
+  const candidates = []
+  for (let i = 0; i < Math.max(0, ...pool.map(qs => qs.length)); i++) {
+    for (const qs of pool) if (qs[i]) candidates.push(qs[i])
+  }
+  const out = new Map()
+  for (const q of freshFirst(candidates)) {
+    const key = qKey(q)
+    if (!out.has(key)) out.set(key, q)
+    if (out.size === count) break
+  }
+  return [...out.values()]
 }
 
-const READ_MIN_Q = 7
+function mixTest(id, title, text, lessons, n, color, allowMap) {
+  const questions = sampleLessons(lessons, n, allowMap)
+  return { id, title, text, test: true, icon: 'trophy', color, questions }
+}
+
 function readNode(m, c) {
   const r = READS[c.id]
   if (!r) return null
-  // Конспект проверяется не тремя вопросами: добираем до семи из уроков этой же главы
-  const qs = [...r.questions]
-  const seen = new Set(qs.map((q) => q.q))
-  for (const id of c.lessons) {
-    for (const q of freshFirst(rawById.get(id)?.questions || [])) {
-      if (qs.length >= READ_MIN_Q) break
-      if (['map', 'mapid'].includes(q.type) || seen.has(q.q)) continue
-      seen.add(q.q); qs.push(q)
-    }
-  }
-  return { id: `read-${c.id}`, title: r.title, text: `Ключевые понятия главы «${c.title}» и ${qs.length} вопросов на понимание.`, cards: r.cards, questions: qs.map(varyQuestion), read: true, icon: 'book', color: m.color }
+  const questions = r.questions.map(varyQuestion)
+  return { id: `read-${c.id}`, title: r.title, text: `Ключевые понятия главы «${c.title}» и ${questions.length} вопросов на понимание.`, cards: r.cards, questions, read: true, icon: 'book', color: m.color }
 }
 
 // Ускоренный курс: не меньше половины уроков главы; остаются те, где больше «трудных» заданий, и первый урок
@@ -353,7 +315,7 @@ export function buildProgram(state) {
           done: !!completed[mt.id],
           rec: completed[mt.id],
           min: minutesOf(mt),
-          locked: lessonsDone < needL,
+          locked: !chapterOpen || lessonsDone < needL,
           need: Math.max(0, needL - lessonsDone),
         }
         chapters.push({
@@ -422,10 +384,9 @@ export function reviewLesson(program, moduleId, state) {
 
 // Испытание для досрочного открытия модуля: 10 вопросов из его уроков, проходной балл — 7
 export function moduleChallenge(m) {
-  const pool = m.chapters.flatMap((c) => c.nodes.filter((n) => n.kind === 'lesson').flatMap((n) => n.lesson.questions))
-    .filter((q) => !['map', 'mapid'].includes(q.type))
-  const step = Math.max(1, pool.length / 10)
-  const questions = Array.from({ length: Math.min(10, pool.length) }, (_, i) => pool[Math.floor(i * step)])
+  // В ускоренном режиме в плане может остаться лишь проверка без узлов-уроков.
+  const all = moduleById(m.id).chapters.flatMap(c => c.lessons.map(lessonById)).filter(Boolean)
+  const questions = sampleLessons(all, 10, m.id === 'atlas')
   return { id: `challenge-${m.id}`, title: `Испытание: ${m.title}`, text: `Ответьте верно минимум на 7 вопросов из 10 — модуль «${m.title}» откроется сразу, без прохождения предыдущих.`, test: true, icon: 'trophy', color: m.color, questions, unlocks: m.id }
 }
 
@@ -435,7 +396,7 @@ export function moduleChallenge(m) {
 let qIndex = null
 const questionIndex = () => {
   if (qIndex) return qIndex
-  qIndex = new Map()
+  qIndex = new Map(flagQuestions().map(q => [qKey(q), q]))
   for (const l of index.values()) for (const q of l.questions) if (!['map', 'mapid'].includes(q.type)) qIndex.set(qKey(q), q)
   // Вопросы конспектов живут только внутри самого конспекта; без них часть ответов никогда не вернулась бы на повторение
   for (const r of Object.values(READS)) for (const q of r.questions || []) if (!['map', 'mapid'].includes(q.type)) qIndex.set(qKey(q), varyQuestion(q))

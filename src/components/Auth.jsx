@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isOnline } from '../lib/api'
-import { checkUsername, googleLink, googleRegister, googleSignIn, hasLocalAccounts, login, recover, register } from '../lib/auth'
+import { checkUsername, googleLink, googleRegister, googleSignIn, hasGuestProgress, hasLocalAccounts, login, recover, register } from '../lib/auth'
 import { getTheme, setTheme } from '../lib/theme'
 import { tr, useLang } from '../lib/i18n'
 import { randomAv } from './AvatarArt'
@@ -22,9 +22,10 @@ export const clearDraft = () => { try { sessionStorage.removeItem(DRAFT) } catch
 const fmtCode = (v) => String(v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12).replace(/(.{4})(?=.)/g, '$1-')
 const strength = (p) => (p.length < 8 ? 0 : Math.min(4, 1 + (p.length >= 12) + (/[a-zа-я]/.test(p) && /[A-ZА-Я]/.test(p)) + (/\d/.test(p) && /[^\wа-яА-Я\s]|_/.test(p))))
 
-const Field = ({ label, icon, glyph, status, hint, children }) => (
+const Field = ({ label, icon = 'mail', status, hint, children }) => (
   <label className="au-field">{label}
     <span className="au-in">
+      <span className="au-ico"><Icon name={icon} /></span>
       {children}
       {status && <span className={`au-st ${status}`} aria-hidden="true">{status === 'ok' ? <Icon name="check" size={16} /> : status === 'bad' ? <Icon name="x" size={16} /> : <span className="au-spin" />}</span>}
     </span>
@@ -37,6 +38,7 @@ const Password = ({ label, value, onChange, autoComplete, meter, placeholder = '
   return (
     <label className="au-field">{label}
       <span className="au-in pass">
+        <span className="au-ico"><Icon name="lock" /></span>
         <input type={show ? 'text' : 'password'} required value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} enterKeyHint="go" placeholder={placeholder} />
         <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'Скрыть пароль' : 'Показать пароль'}><Icon name={show ? 'eyeoff' : 'eye'} size={18} /></button>
       </span>
@@ -87,7 +89,7 @@ function GoogleLink({ g, onAuth, onBack }) {
       <LangPick className="corner-l" />
       <div className="au-brand">
         <div className="logo"><Mascot mood="think" size={72} /></div>
-        <h1 className="wordmark"><Wordmark height={30} /></h1>
+        <h1 className="wordmark"><Wordmark height={34} /></h1>
       </div>
       <div className="au-head">
         <h2>Аккаунт уже есть</h2>
@@ -115,9 +117,11 @@ function Steps({ step }) {
   )
 }
 
-export default function Auth({ onAuth: done0 }) {
+export default function Auth({ onAuth: done0, onTry }) {
   useLang()
   const server = isOnline()
+  const [played] = useState(hasGuestProgress)
+  const [carry, setCarry] = useState(false)
   const draft = readDraft()
   const [mode, setMode] = useState(draft?.mode ?? 'register') // register | login | recover
   const [step, setStep] = useState(1) // пароль не сохраняется, поэтому после перезагрузки начинаем с шага 1 (имя и логин уже заполнены)
@@ -134,7 +138,7 @@ export default function Auth({ onAuth: done0 }) {
   const field = (k) => ({ value: f[k], onChange: (e) => set(k)(e.target.value) })
   const signup = mode === 'register'
   const cycle = () => { const t = NEXT[theme]; setTheme(t); setT(t) }
-  const go = (m) => { setMode(m); setStep(1); setError(''); setG(null); setTouched(false) }
+  const go = (m) => { setMode(m); setCarry(false); setStep(1); setError(''); setG(null); setTouched(false) }
 
   useEffect(() => {
     const { name, username, email, avatar, goal } = f
@@ -147,8 +151,14 @@ export default function Auth({ onAuth: done0 }) {
     if (!server || !signup || !u) return setAvail(null)
     if (!NAME.test(u)) return setAvail({ ok: false, text: '3–20 символов: латиница, цифры, «_»' })
     setAvail({ ok: null, text: 'Проверяем…' })
-    const t = setTimeout(() => checkUsername(u.toLowerCase()).then((r) => setAvail({ ok: r.available, text: r.available ? 'Логин свободен' : r.reason })).catch(() => setAvail(null)), 400)
-    return () => clearTimeout(t)
+    let active = true
+    const t = setTimeout(async () => {
+      try {
+        const r = await checkUsername(u.toLowerCase())
+        if (active) setAvail({ ok: r.available, text: r.available ? 'Логин свободен' : r.reason })
+      } catch { if (active) setAvail(null) }
+    }, 400)
+    return () => { active = false; clearTimeout(t) }
   }, [f.username, mode])
 
   const onGoogle = async (credential) => {
@@ -176,8 +186,9 @@ export default function Auth({ onAuth: done0 }) {
     setBusy(true)
     try {
       if (signup) {
-        const r = g ? await googleRegister({ ticket: g.ticket, username: f.username.trim().toLowerCase(), name: f.name, avatar: f.avatar, goal: f.goal, theme }) : await register({ ...f, theme })
-        onAuth(r.id)
+        const r = g ? await googleRegister({ ticket: g.ticket, username: f.username.trim().toLowerCase(), name: f.name, avatar: f.avatar, goal: f.goal, theme, carry }) : await register({ ...f, theme, carry })
+        if (r.recoveryCode) setDone({ id: r.id, code: r.recoveryCode })
+        else onAuth(r.id)
       } else if (mode === 'recover') {
         if (f.code.length !== 14) throw new Error('Код состоит из 12 знаков: XXXX-XXXX-XXXX.')
         const r = await recover(f.email.trim(), f.code, f.password)
@@ -200,84 +211,94 @@ export default function Auth({ onAuth: done0 }) {
     : step2 ? 'Как вас зовут и как вас найдут друзья.' : signup ? 'География за 5 минут в день: уроки, игры на глобусе и друзья.' : 'Войдите, чтобы продолжить с того места, где остановились.'
 
   return (
-    <div className="app auth au">
-      <LangPick className="corner-l" />
-      <button className="icon corner" onClick={cycle} aria-label={`Тема: ${theme}`}><Icon name={ICON[theme]} size={18} /></button>
-      <div className="au-brand">
-        <div className="logo"><Mascot mood={mode === 'recover' ? 'think' : step2 ? 'cheer' : 'wave'} size={72} /></div>
-        <h1 className="wordmark"><Wordmark height={30} /></h1>
+    <div className="au-view">
+      <div className="app auth au">
+        <LangPick className="corner-l" />
+        <button type="button" title={tr('Тема оформления')} className="icon corner" onClick={cycle} aria-label={`Тема: ${theme}`}><Icon name={ICON[theme]} size={18} /></button>
+        <div className="au-brand">
+          <div className="logo"><Mascot mood={mode === 'recover' ? 'think' : step2 ? 'cheer' : 'wave'} className="au-gas" coverEyes size={72} /></div>
+          <h1 className="wordmark"><Wordmark height={34} /></h1>
+          {mode !== 'recover' && !step2 && (
+            <p className="au-tagline">
+              {tr('География за 5 минут в день')}
+            </p>
+          )}
+        </div>
+
         {mode !== 'recover' && !step2 && (
-          <p className="au-tagline">
-            {tr('География за 5 минут в день: столицы, карты, климат и олимпиадные задачи. Бесплатный курс и Pro для углублённой подготовки.')}
-          </p>
+          <div className={`tabs au-tabs ${signup ? '' : 'second'}`} role="tablist">
+            <button role="tab" aria-selected={signup} className={signup ? 'on' : ''} onClick={() => go('register')}>Регистрация</button>
+            <button role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => go('login')}>Вход</button>
+          </div>
         )}
-      </div>
 
-      {mode !== 'recover' && !step2 && (
-        <div className={`tabs au-tabs ${signup ? '' : 'second'}`} role="tablist">
-          <button role="tab" aria-selected={signup} className={signup ? 'on' : ''} onClick={() => go('register')}>Регистрация</button>
-          <button role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => go('login')}>Вход</button>
-        </div>
-      )}
+        {(step2 || mode === 'recover') && (
+          <div className="au-head" key={`${mode}${step}`}>
+            <h2>{title}</h2>
+            {mode === 'recover' && <p className="text">{lead}</p>}
+            {g && step2 && <p className="text">{g.email}</p>}
+          </div>
+        )}
 
-      {(step2 || mode === 'recover') && (
-        <div className="au-head" key={`${mode}${step}`}>
-          <h2>{title}</h2>
-          {mode === 'recover' && <p className="text">{lead}</p>}
-          {g && step2 && <p className="text">{g.email}</p>}
-        </div>
-      )}
+        {signup && <Steps step={step} />}
+        <form onSubmit={submit} className="form au-form" key={`f${mode}${step}`}>
+          {step2 && (
+            <button type="button" className="au-back" onClick={() => { setStep(1); setError(''); setG(null) }}>
+              <Icon name="back" size={16} />Назад
+            </button>
+          )}
 
-      {signup && <Steps step={step} />}
-      <form onSubmit={submit} className="form au-form" key={`f${mode}${step}`}>
-        {step2 && (
-          <button type="button" className="au-back" onClick={() => { setStep(1); setError(''); setG(null) }}>
-            <Icon name="back" size={16} />Назад
+          {mode !== 'recover' && !step2 && (
+            <Field label={idLabel} hint={signup && touched && f.email.trim() && !EMAIL.test(f.email.trim()) ? { ok: false, text: 'Похоже, в адресе ошибка: проверьте «@» и домен' } : null}>
+              <input type={signup || !server ? 'email' : 'text'} required {...field('email')} onBlur={() => setTouched(true)} autoComplete={signup ? 'email' : 'username'} inputMode="email" autoCapitalize="none" enterKeyHint="next" placeholder={signup ? 'name@mail.com' : server ? 'name@mail.com или логин' : 'name@mail.com'} />
+            </Field>
+          )}
+          {mode === 'recover' && (
+            <>
+              <Field label={server ? 'Email или логин' : 'Email'}>
+                <input type="text" required {...field('email')} autoComplete="username" autoCapitalize="none" autoFocus placeholder="name@mail.com" />
+              </Field>
+              <Field label="Код восстановления" icon="key" hint={{ ok: f.code.length === 14 ? true : null, text: f.code.length === 14 ? 'Формат верный' : '12 знаков, например AB3D-7KQ2-M9XZ' }}>
+                <input required value={f.code} onChange={(e) => set('code')(fmtCode(e.target.value))} autoCapitalize="characters" autoComplete="one-time-code" spellCheck="false" inputMode="text" maxLength="14" placeholder="XXXX-XXXX-XXXX" className="au-code" />
+              </Field>
+            </>
+          )}
+
+          {step2 && (
+            <>
+              <Field label="Имя" icon="user">
+                <input {...field('name')} autoComplete="name" maxLength="30" autoFocus enterKeyHint="next" placeholder="Как вас зовут?" />
+              </Field>
+              {server && (
+                <Field label="Логин" icon="user" status={avail ? (avail.ok === true ? 'ok' : avail.ok === false ? 'bad' : 'wait') : null} hint={avail && avail.ok !== true ? { ok: avail.ok, text: avail.text } : null}>
+                  <input {...field('username')} autoComplete="username" autoCapitalize="none" maxLength="20" placeholder="geo_fan" />
+                </Field>
+              )}
+            </>
+          )}
+
+          {!step2 && <Password label={mode === 'recover' ? 'Новый пароль' : 'Пароль'} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} meter={mode !== 'login'} placeholder={mode === 'login' ? 'Ваш пароль' : undefined} />}
+
+          {mode === 'login' && server && <div className="au-forgot"><button type="button" className="link" onClick={() => go('recover')}>Забыли пароль?</button></div>}
+
+          {played && step2 && <label className="au-carry"><input type="checkbox" checked={carry} onChange={(e) => setCarry(e.target.checked)} />Перенести гостевой прогресс с этого устройства</label>}
+          {error && <p className="error au-err" role="alert" key={error}><Icon name="x" size={14} />{error}</p>}
+          <button className="btn" disabled={busy}>{busy ? <><span className="au-spin on-btn" />Подождите…</> : <>{signup ? (step2 ? 'Создать аккаунт' : 'Продолжить') : mode === 'recover' ? 'Сменить пароль и войти' : 'Войти'}<Icon name="forward" /></>}</button>
+          {mode === 'recover' && <button type="button" className="link" onClick={() => go('login')}>← Назад ко входу</button>}
+        </form>
+
+        {server && mode !== 'recover' && !step2 && <GoogleButton onCredential={onGoogle} divider disabled={busy} />}
+
+        {!step2 && mode !== 'recover' && (
+          <button type="button" className="au-trial" disabled={busy} onClick={onTry}>
+            <Icon name="compass" size={24} />
+            <span>{tr(played ? 'Продолжить как гость' : 'Попробовать урок')}<small>{tr(played ? 'Прогресс сохранён в этом браузере' : 'Без регистрации')}</small></span>
+            <Icon name="chevron" />
           </button>
         )}
-
-        {mode !== 'recover' && !step2 && (
-          <Field label={idLabel} hint={signup && touched && f.email.trim() && !EMAIL.test(f.email.trim()) ? { ok: false, text: 'Похоже, в адресе ошибка: проверьте «@» и домен' } : null}>
-            <input type={signup || !server ? 'email' : 'text'} required {...field('email')} onBlur={() => setTouched(true)} autoComplete={signup ? 'email' : 'username'} inputMode="email" autoCapitalize="none" autoFocus enterKeyHint="next" placeholder={signup ? 'name@mail.com' : server ? 'name@mail.com или логин' : 'name@mail.com'} />
-          </Field>
-        )}
-        {mode === 'recover' && (
-          <>
-            <Field label={server ? 'Email или логин' : 'Email'}>
-              <input type="text" required {...field('email')} autoComplete="username" autoCapitalize="none" autoFocus placeholder="name@mail.com" />
-            </Field>
-            <Field label="Код восстановления" hint={{ ok: f.code.length === 14 ? true : null, text: f.code.length === 14 ? 'Формат верный' : 'Код выдавался при регистрации: 12 знаков, например AB3D-7KQ2-M9XZ' }}>
-              <input required value={f.code} onChange={(e) => set('code')(fmtCode(e.target.value))} autoCapitalize="characters" autoComplete="one-time-code" spellCheck="false" inputMode="text" maxLength="14" placeholder="XXXX-XXXX-XXXX" className="au-code" />
-            </Field>
-          </>
-        )}
-
-        {step2 && (
-          <>
-            <Field label="Имя">
-              <input {...field('name')} autoComplete="name" maxLength="30" autoFocus enterKeyHint="next" placeholder="Как вас зовут?" />
-            </Field>
-            {server && (
-              <Field label="Логин" status={avail ? (avail.ok === true ? 'ok' : avail.ok === false ? 'bad' : 'wait') : null} hint={avail && avail.ok !== true ? { ok: avail.ok, text: avail.text } : null}>
-                <input {...field('username')} autoComplete="username" autoCapitalize="none" maxLength="20" placeholder="geo_fan" />
-              </Field>
-            )}
-          </>
-        )}
-
-        {!step2 && <Password label={mode === 'recover' ? 'Новый пароль' : 'Пароль'} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} meter={mode !== 'login'} placeholder={mode === 'login' ? 'Ваш пароль' : undefined} />}
-
-        {mode === 'login' && server && <div className="au-forgot"><button type="button" className="link" onClick={() => go('recover')}>Забыли пароль?</button></div>}
-
-        {error && <p className="error au-err" role="alert" key={error}><Icon name="x" size={14} />{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? <><span className="au-spin on-btn" />Подождите…</> : signup ? (step2 ? 'Создать аккаунт' : 'Продолжить') : mode === 'recover' ? 'Сменить пароль и войти' : 'Войти'}</button>
-        {mode === 'recover' && <button type="button" className="link" onClick={() => go('login')}>← Назад ко входу</button>}
-      </form>
-
-      {server && mode !== 'recover' && !step2 && <GoogleButton onCredential={onGoogle} divider disabled={busy} />}
-
-      {server && hasLocalAccounts() && signup && !step2 && <p className="info">Раньше пользовались без сервера? Зарегистрируйтесь с тем же email — прогресс перенесётся.</p>}
-      {!server && <small className="note">Сервер не найден — демо-режим: аккаунт хранится только в этом браузере. Запустите npm run dev.</small>}
+        {server && hasLocalAccounts() && signup && !step2 && <p className="info">Раньше пользовались без сервера? Зарегистрируйтесь с тем же email — прогресс перенесётся.</p>}
+        {!server && <small className="note">Локальный режим. Аккаунт хранится в этом браузере.</small>}
+      </div>
     </div>
   )
 }

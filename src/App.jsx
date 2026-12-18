@@ -7,7 +7,7 @@ import { viaServer } from './lib/api'
 import { fetchProStatus, waitForPro } from './lib/billing'
 import { play } from './lib/sound'
 import { applyTheme, getTheme, setTheme } from './lib/theme'
-import { gainXp, heartsOf, isRepeat, useStore } from './lib/store'
+import { GUEST, gainXp, heartsOf, isRepeat, useStore } from './lib/store'
 import Atlas from './components/Atlas'
 import { CHALLENGE, acceptFriend, declineFriend, fetchFriends, fetchSuggestions, fetchUser, requestFriend, searchUsers } from './lib/friends'
 import { usernameOf } from './lib/auth'
@@ -53,16 +53,21 @@ export default function App() {
   // экран входа готов сразу — заставка из index.html плавно уходит
   useEffect(() => { if (!uid) window.__gasHideBoot?.() }, [uid])
   return uid
-    ? <Main key={uid} uid={uid} onLogout={out(logout)} onDelete={out(() => {})} />
-    : <Auth onAuth={setUid} />
+    ? <Main key={uid} uid={uid} onLogout={out(uid === GUEST ? () => {} : logout)} onDelete={out(() => {})} />
+    : <Auth onAuth={setUid} onTry={() => setUid(GUEST)} />
 }
 
 function Main({ uid, onLogout, onDelete }) {
-  const { state, ready, sync, unlockModule, finishLesson, finishBlitz, updateProfile, markSeen, setPlacement, loseHeart, setPro, reset } = useStore(uid)
+  const { state, ready, sync, unlockModule, finishLesson, finishBlitz, updateProfile, toggleBookmark, markSeen, setPlacement, loseHeart, setPro, reset } = useStore(uid)
+  const guest = uid === GUEST
+  const signIn = () => { window.scrollTo(0, 0); onLogout() }
   const [tab, setTab] = useState('path')
   const [, setBeat] = useState(0)
   useEffect(() => { const t = setInterval(() => setBeat((b) => b + 1), 20000); return () => clearInterval(t) }, [])
-  const [lesson, setLesson] = useState(null)
+  const [lesson, setLesson] = useState(() => {
+    if (guest && !state.stats.answered && !state.records.games && !state.bookmarks.length) return buildProgram(state).next?.node.lesson
+    return null
+  })
   const [game, setGame] = useState(null)
   const [proOpen, setProOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
@@ -75,7 +80,7 @@ function Main({ uid, onLogout, onDelete }) {
   const [rival, setRival] = useState(null) // вызов от друга: { name, score }
   const [duel, setDuel] = useState(null) // дуэль с другом: { id, name, rival, begin, submit }
   const sound = state.profile.sound !== false
-  const openPro = () => setProOpen(true)
+  const openPro = () => guest ? signIn() : setProOpen(true)
 
   useEffect(() => {
     const go = () => { if (location.hash === '#admin') setAdminOpen(true) }
@@ -94,7 +99,7 @@ function Main({ uid, onLogout, onDelete }) {
     if (r && (r.pro !== s.pro || (r.pro && (r.plan !== s.proPlan || r.until !== s.proUntil)))) setPro(r.pro, r.plan, r.until)
   }
   useEffect(() => {
-    if (!viaServer() || !ready) return
+    if (guest || !viaServer() || !ready) return
     const sync = () => fetchProStatus().then(applyPro).catch(() => {})
     sync()
     const vis = () => document.visibilityState === 'visible' && sync()
@@ -103,7 +108,7 @@ function Main({ uid, onLogout, onDelete }) {
   }, [ready])
 
   useEffect(() => {
-    if (!viaServer() || !ready) return
+    if (guest || !viaServer() || !ready) return
     const res = new URLSearchParams(location.search).get('pay')
     if (!res) return
     history.replaceState(null, '', location.pathname + location.hash) // убрать ?pay=… из адреса
@@ -117,7 +122,7 @@ function Main({ uid, onLogout, onDelete }) {
 
   useEffect(() => {
     const t = state.profile.theme
-    if (t !== getTheme() && ['auto', 'light', 'dark'].includes(t)) setTheme(t)
+    if (!guest && t !== getTheme() && ['auto', 'light', 'dark'].includes(t)) setTheme(t)
   }, [state.profile.theme])
 
   useEffect(() => {
@@ -134,7 +139,7 @@ function Main({ uid, onLogout, onDelete }) {
   }, [])
 
   useEffect(() => {
-    if (!viaServer()) return
+    if (guest || !viaServer()) return
     const load = () => fetchFriends().then((d) => setPending(d.incoming.length + (d.duels || 0))).catch(() => {})
     load()
     const t = setInterval(load, 60000)
@@ -177,7 +182,7 @@ function Main({ uid, onLogout, onDelete }) {
 
   if (!ready) return <Splash />
 
-  if (!state.placement) {
+  if (!guest && !state.placement) {
     return (
       <Placement
         onDone={(r, p) => {
@@ -252,6 +257,9 @@ function Main({ uid, onLogout, onDelete }) {
           <Lesson
             key={lesson.id}
             lesson={lesson}
+            bookmarked={state.bookmarks.includes(lesson.id)}
+            onBookmark={moduleOfNode(lesson.id) && !lesson.test ? () => toggleBookmark(lesson.id) : null}
+            guest={guest}
             repeat={isRepeat(state, lesson)}
             calcXp={(s) => gainXp(state, lesson, s)}
             hearts={heartsOf(state)}
@@ -312,6 +320,8 @@ function Main({ uid, onLogout, onDelete }) {
           {tab === 'path' && (
             <Learn
               state={state}
+              uid={uid}
+              onSignIn={guest ? signIn : null}
               hearts={heartsOf(state)}
               openLesson={setLesson}
               openPro={openPro}
@@ -355,8 +365,8 @@ function Main({ uid, onLogout, onDelete }) {
         </div>
       </main>
 
-      <NavBar tab={tab} setTab={setTab} pending={pending} />
-      <ErrorBoundary title="GAS AI временно недоступен"><GASAI state={state} /></ErrorBoundary>
+      <NavBar tab={tab} setTab={(id) => guest && !['path','blitz'].includes(id) ? signIn() : setTab(id)} pending={pending} />
+      {!guest && <ErrorBoundary title="GAS AI временно недоступен"><GASAI state={state} /></ErrorBoundary>}
       <A11yDock button={false} />
 
       {invited && <PublicProfile user={invited} onClose={() => setInvited(null)} />}

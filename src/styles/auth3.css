@@ -33,3 +33,67 @@
 :root:root .app.auth .au-brand .logo { flex: none; }
 :root:root .app.auth .au-brand .logo .mascot { width: 64px; height: 64px; }
 :root:root .app.auth .au-tagline { flex: 1 0 100%; max-width: 340px; margin: 4px auto 0; text-align: center; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+
+/* Центрируем карточку только если по высоте хватает места. */
+.au-view {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+body:has(.au-view) .fx-ambient { display: none; }
+:root .au-view .app.auth .au-form .btn { box-shadow: none; }
+:root:root .au-view .app.auth.au {
+  margin: 0 auto;
+  position: relative;
+  width: min(100%, 460px);
+  max-width: none;
+  min-height: 0;
+  padding: 26px clamp(16px, 5vw, 46px) 32px;
+  background: var(--card);
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+  box-shadow: none;
+}
+.au-view .au-brand { margin: 20px 0 24px; }
+:root:root .au-view .app.auth .au-brand .logo .mascot { width: 72px; height: 72px; }
+:root:root .au-view .app.auth .au-tagline { margin-top: 1px; font-size: .98rem; font-weight: 650; color: var(--soft); }
+.au-view .au-steps { margin-bottom: 12px; }
+.au-view .au-steps span { font-size: .82rem; }
+:root:root .au-view .app.auth .au-form .au-in input { padding-inline: 44px 40px; }
+:root:root .au-view .app.auth .au-form .au-in input::placeholder { color: var(--muted); font-size: .93rem; }
+:root:root .au-view .app.auth .au-form .au-field { font-size: .86rem; }
+:root:root .au-view .app.auth .au-tabs button.on { color: var(--green-d); }
+:root:root .au-view .app.auth .au-tabs { border: 0; background: color-mix(in srgb, var(--muted) 11%, var(--card)); }
+:root:root .au-view .lang-btn, :root:root .au-view .icon.corner {
+  top: 16px;
+  background: color-mix(in srgb, var(--muted) 9%, var(--card));
+}
+.au-view .corner-l { top: 16px; }
+.au-view .btn svg { transition: transform .22s; }
+.au-view .btn:hover svg { transform: translateX(3px); }
+.au-trial {
+  width: 100%; max-width: 360px; display: flex; align-items: center; gap: 12px;
+  border-radius: 16px; background: var(--green-l); color: var(--green-d);
+  padding: 13px 16px; margin-top: 21px; font-size: .94rem; line-height: 1.4; font-weight: 800;
+  transition: background .2s, transform .2s;
+}
+.au-trial:hover { background: color-mix(in srgb, var(--green) 10%, var(--green-l)); }
+.au-trial small { font-size: .78rem; font-weight: 600; color: var(--soft); }
+.au-trial > svg { flex: none; }
+.au-trial span { flex: 1; }
+:root[data-theme='dark'] .au-view :is(.au-trial, .au-tabs button.on) { color: #7ce5ae; }
+.au-view .app.auth .au-form label.au-carry { display: flex; align-items: center; gap: 10px; font-size: .86rem; }
+.au-view .app.auth .au-form label.au-carry input { flex: none; width: 20px; height: 20px; accent-color: var(--green); }
+@media (max-width: 540px) {
+  .au-view { padding-inline: 10px; }
+  :root:root .au-view .app.auth.au { padding-inline: clamp(12px, 5vw, 24px); border-radius: 24px; }
+  .au-view .au-brand { margin-top: 26px; }
+  :root:root .au-view .app.auth.au { border: 0; background: var(--bg); }
+  :root:root .au-view .app.auth .au-tabs button { padding-inline: 4px; font-size: .85rem; }
+}
+@media (max-height: 750px) {
+  .au-view { padding-block: 12px; }
+  .au-view .au-brand { margin: 12px 0 14px; }
+  :root:root .au-view .app.auth.au { padding-block: 24px; }
+}

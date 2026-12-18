@@ -4,13 +4,8 @@
 :root .mascot.v2 .m-look { transform: none; animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* тело: вход пружиной, затем «парит» */
-  :root .mascot.v2.anim .m-body { transform-origin: 60px 110px; animation: g2-in .6s cubic-bezier(.34, 1.56, .64, 1), g2-float 4s ease-in-out .6s infinite; }
-  :root .mascot.v2.anim .m-shadow { transform-origin: 60px 114px; animation: g2-shadow 4s ease-in-out .6s infinite; }
-  :root .mascot.v2.anim .m-aura { transform-origin: 60px 60px; animation: g2-aura 4s ease-in-out infinite; }
-  /* планета вращается: материки и облака уезжают влево и бесшовно повторяются */
-  :root .mascot.v2.anim .m-spin { animation: g2-spin 26s linear infinite; }
-  :root .mascot.v2.anim .m-clouds { animation: g2-spin 15s linear infinite; }
+  /* Мягкое появление при смене настроения */
+  :root .mascot.v2.anim .m-body { transform-origin: 60px 110px; animation: g2-in .28s ease-out, g2-float 4s ease-in-out .6s infinite; }
   /* глаза: моргают, зрачки следят за пальцем */
   :root .mascot.v2.anim .m-eyes { transform-origin: 60px 54px; animation: g2-blink 5s infinite; }
   :root .mascot.v2.anim .m-pupil { transform: translate(var(--gas-lx, 0px), var(--gas-ly, 0px)); transition: transform .2s ease-out; }
@@ -29,7 +24,6 @@
   :root .mascot.v2.anim .m-orbit { transform-origin: 60px 60px; animation: g2-rot 2.2s linear infinite; }
   :root .mascot.v2.anim .m-z { animation: g2-z 3s ease-in-out infinite; }
   :root .mascot.v2.tap:active .m-body { animation: none; transform: scale(1.1, .88); transition: transform .08s; }
-  :root .mascot.v2.tap:hover .m-aura { animation-duration: 1.2s; }
 }
 :root .mascot.v2.m-oops .m-sprout { transform: rotate(-16deg); transform-origin: 60px 15px; }
 :root .mascot.v2.m-sleep .m-sprout { transform: rotate(20deg); transform-origin: 60px 15px; }
@@ -37,8 +31,6 @@
 
 @keyframes g2-in { 0% { transform: scale(.4) translateY(20px); opacity: 0; } 60% { transform: scale(1.08, .94); opacity: 1; } 100% { transform: none; } }
 @keyframes g2-float { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg) scale(1.01, .995); } }
-@keyframes g2-shadow { 0%, 100% { transform: scaleX(1); opacity: .14; } 50% { transform: scaleX(.84); opacity: .09; } }
-@keyframes g2-aura { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.04); } }
 @keyframes g2-spin { from { transform: translateX(0); } to { transform: translateX(-96px); } }
 @keyframes g2-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
 @keyframes g2-brows { 0%, 70%, 100% { transform: translateY(0); } 76%, 84% { transform: translateY(-2.5px); } }
@@ -53,3 +45,14 @@
 @keyframes g2-talk { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1.1); } }
 @keyframes g2-rot { to { transform: rotate(360deg); } }
 @keyframes g2-z { 0%, 100% { opacity: .5; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+.au-gas .m-hide { transform: translateY(20px) scale(.75); transform-origin: 60px 62px; opacity: 0; }
+.au:has(.pass:focus-within) .au-gas .m-hide { transform: none; opacity: 1; }
+.au:has(.pass:focus-within) .au-gas :is(.m-arm, .m-armL, .m-armR) { opacity: 0; }
+.au:has(.pass:focus-within) .au-gas .m-brows { transform: translateY(-3px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .au-gas .m-hide, .au-gas :is(.m-arm, .m-armL, .m-armR) { transition: opacity .14s, transform .26s cubic-bezier(.25,.92,.34,1.28); }
+
+}
+@keyframes gas-drift { from { transform: translateX(-3px); } to { transform: translateX(4px); } }

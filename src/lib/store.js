@@ -4,6 +4,8 @@ import { moduleOfNode, skillOfNode } from '../data/program'
 import { qKey, record as srsRecord } from './srs'
 import { today } from './dates'
 
+// У пробного режима нет токена, синхронизации и доступа к чужой сессии.
+export const GUEST = 'guest'
 const SCHEMA_VERSION = 4
 const read = (k, d) => {
   try {
@@ -49,6 +51,7 @@ export const initial = {
   pro: false,
   unlocked: {},
   completed: {},
+  bookmarks: [],
   mistakes: [],
   activity: {},
   seen: [],
@@ -102,6 +105,7 @@ export const normalize = (raw = {}) => {
       ...s,
       _v: SCHEMA_VERSION,
       mistakes,
+      bookmarks: Array.isArray(s.bookmarks) ? [...new Set(s.bookmarks.filter(id => typeof id === 'string'))] : [],
       profile,
       records,
       hearts,
@@ -191,7 +195,8 @@ export const gainXp = (s, lesson, score) => {
 
 export function useStore(id) {
   const [state, setState] = useState(() => loadState(id))
-  const [ready, setReady] = useState(!viaServer())
+  const online = () => id !== GUEST && viaServer() && read('gas-session', null) === id
+  const [ready, setReady] = useState(!online())
   const stamp = useRef(Number(localStorage.getItem(tsKey(id))) || 0)
   const skip = useRef(true)
   const timer = useRef(0)
@@ -215,6 +220,7 @@ export function useStore(id) {
   const push = (keepalive) => {
     clearTimeout(timer.current)
     pending.current = false
+    if (!online()) return
     return api('/state', {
       method: 'PUT',
       body: { state: latest.current, updatedAt: stamp.current },
@@ -239,7 +245,7 @@ export function useStore(id) {
     }
     stamp.current = Date.now()
     try { localStorage.setItem(tsKey(id), String(stamp.current)) } catch {}
-    if (viaServer()) {
+    if (online()) {
       pending.current = true
       clearTimeout(timer.current)
       timer.current = setTimeout(() => push(), 700)
@@ -250,23 +256,23 @@ export function useStore(id) {
     const flush = () => {
       if (pending.current) push(true)
     }
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush() }
     addEventListener('pagehide', flush)
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flush()
-    })
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       removeEventListener('pagehide', flush)
-      document.removeEventListener('visibilitychange', flush)
+      document.removeEventListener('visibilitychange', onVisibility)
+      clearTimeout(timer.current)
     }
   }, [])
 
   // Initial server sync
   useEffect(() => {
-    if (!viaServer()) return
+    if (!online()) return
     let alive = true
     api('/me')
       .then((r) => {
-        if (!alive) return
+        if (!alive || !online() || r.user?.id !== id) return
         const at = r.updatedAt ?? 0
         if (r.state && at > stamp.current) {
           adopt(
@@ -283,7 +289,7 @@ export function useStore(id) {
         }
       })
       .catch((e) => {
-        if (e.status === 401) {
+        if (alive && online() && e.status === 401) {
           setToken(null)
           try { localStorage.removeItem('gas-session') } catch {}
           location.reload()
@@ -305,7 +311,7 @@ export function useStore(id) {
       const streak = s.lastDay === t ? s.streak : s.lastDay === y ? s.streak + 1 : 1
       const gained = gainXp(s, lesson, score)
       const prev = s.completed[lesson.id]
-      const asked = (lesson.questions || []).map((q) => q.q)
+      const asked = new Set((lesson.questions || []).map(qKey))
       const mid = moduleOfNode(lesson.id)
       // Интервальное повторение: каждый заданный вопрос (кроме заданий на карте) получает отметку верно/неверно
       const wrongKeys = new Set((Array.isArray(wrong) ? wrong : []).map(qKey))
@@ -341,7 +347,7 @@ export function useStore(id) {
         completed: lesson.srsReview ? s.completed : {
           ...s.completed,
           [lesson.id]: {
-            score: Math.max(score, prev?.score ?? 0),
+            score: prev?.total === lesson.questions.length ? Math.max(score, prev.score) : score,
             total: lesson.questions?.length ?? 0,
             attempts: (prev?.attempts ?? 0) + 1,
             date: t,
@@ -349,7 +355,7 @@ export function useStore(id) {
         },
         mistakes: [
           ...(Array.isArray(wrong) ? wrong : []).map((w) => ({ ...w, lesson: lesson.title })),
-          ...s.mistakes.filter((m) => !asked.includes(m.q)),
+          ...s.mistakes.filter((m) => !asked.has(qKey(m))),
         ].slice(0, 30),
       }
     })
@@ -375,6 +381,10 @@ export function useStore(id) {
       }
     })
 
+  const toggleBookmark = id => setState(s => ({
+    ...s,
+    bookmarks: s.bookmarks.includes(id) ? s.bookmarks.filter(x => x !== id) : [id, ...s.bookmarks],
+  }))
   const updateProfile = (patch) =>
     setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }))
   const markSeen = (ids) => setState((s) => ({ ...s, seen: [...s.seen, ...ids] }))
@@ -411,6 +421,7 @@ export function useStore(id) {
     finishLesson,
     finishBlitz,
     updateProfile,
+    toggleBookmark,
     markSeen,
     setPlacement,
     loseHeart,

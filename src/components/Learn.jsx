@@ -1,14 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { buildProgram, reviewDue, srsLesson } from '../data/program'
+import { buildProgram, reviewDue, srsLesson, moduleChallenge } from '../data/program'
 import { formatHearts, formatWait, heartsFullIn, lastDays, liveStreak, xpFor } from '../lib/store'
-import { moduleChallenge } from '../data/program'
 import { tr } from '../lib/i18n'
 import { Mascot } from './Mascot'
-import { Beam } from './Fx'
 import { greeting } from '../lib/gas'
 import { Icon, Tile } from './Icon'
 import { Inf, ProgressBar, Sheet } from './ui'
-import { WORLD_OF, propFor, Deco, CloudBank, Filler, fillerFor, WorldAmbient } from './World'
+import { WORLD_OF } from './World'
 import CoachPlan from './CoachPlan'
 
 const starsOf = (c) => (c?.score === c?.total ? 3 : c?.score >= (c?.total ?? 1) * 0.6 ? 2 : c?.score > 0 ? 1 : 0)
@@ -43,13 +41,8 @@ function PathNode({ n, color, current, idx, num, world, last, onOpen }) {
   const [icon] = KIND[n.kind]
   const state = n.done ? 'done' : n.locked ? 'lock' : current ? 'cur' : 'open'
   const offset = idx % 2 === 0 ? 'a' : 'b'
-  // декорация — с той стороны, куда тропа не ушла
-  const side = Math.sin(idx * 1.05) > 0 ? 'l' : 'r'
-
   return (
-    <li className={`jp-node ${state} ${offset}`} style={{ '--c': color, '--i': idx }}>
-      {world && <Deco kind={propFor(world, idx)} side={side} big={idx % 3 === 0} />}
-      {world && <Filler kind={fillerFor(world, idx)} side={side === 'l' ? 'r' : 'l'} />}
+    <div className={`jp-node ${state} ${offset}`} style={{ '--c': color, '--i': idx }}>
       {world && !last && <span className="w-steps" aria-hidden="true"><i /><i /><i /></span>}
       {world && current && <span className="w-gas" aria-hidden="true"><Mascot mood="wave" size={64} /></span>}
       <button
@@ -78,20 +71,36 @@ function PathNode({ n, color, current, idx, num, world, last, onOpen }) {
         <b>{n.kind === 'read' ? tr('Конспект') : n.lesson.title}</b>
         {n.locked && n.need ? <small>{`${tr('ещё')} ${n.need}`}</small> : null}
       </div>
-    </li>
+    </div>
   )
 }
 
-export default function Learn({ state, hearts, openLesson, openPro, notify, onFullCourse }) {
+export default function Learn({ uid, onSignIn, state, hearts, openLesson, openPro, notify, onFullCourse }) {
   const [streakOpen, setStreakOpen] = useState(false)
   const [chal, setChal] = useState(null)
-  const program = buildProgram(state)
+  const program = useMemo(() => buildProgram(state), [state])
+  // При возврате из урока восстановим тему, строку поиска и фильтр.
+  const storageKey = 'gas-learn-' + uid
+  const [saved] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(storageKey)) } catch { return null }
+  })
+  const [query, setQuery] = useState(saved?.query ?? '')
+  const [savedOnly, setSavedOnly] = useState(!!saved?.savedOnly)
+  const search = query.trim().toLowerCase().replaceAll('ё', 'е')
+  const filtering = savedOnly || search.length > 0
+  const results = filtering ? program.modules.flatMap(m => m.chapters.flatMap(c => c.nodes
+    .filter(n => {
+      if (savedOnly && !state.bookmarks.includes(n.id)) return false
+      return [n.lesson.title, c.title, m.title].some(s =>
+        [s, tr(s)].some(t => t.toLowerCase().replaceAll('ё','е').includes(search)))
+    })
+    .map(n => ({ m, c, n })))) : []
   const { next, totals, stages } = program
-  // Состояние переживает открытие урока: после урока остаёмся в том же модуле и в том же режиме
-  const saved = (() => { try { return JSON.parse(sessionStorage.getItem('gas-learn') || 'null') } catch { return null } })()
   const [view, setView] = useState(saved?.view ?? (next?.module.id ? 'path' : 'list'))
   const [modId, setModId] = useState(saved?.modId ?? next?.module.id ?? null)
-  useEffect(() => { try { sessionStorage.setItem('gas-learn', JSON.stringify({ view, modId })) } catch { /* ок */ } }, [view, modId])
+  useEffect(() => {
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ view, modId, query, savedOnly })) } catch { /* приватный режим */ }
+  }, [storageKey, view, modId, query, savedOnly])
   const curRef = useRef(null)
   const pct = totals.nodes ? Math.round((totals.done / totals.nodes) * 100) : 0
 
@@ -105,9 +114,13 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
   }, [next?.module.id, program.modules])
 
   useEffect(() => {
-    if (view !== 'path') return
-    const t = setTimeout(() => curRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180)
-    return () => clearTimeout(t)
+    if (view === 'path' && next?.module.id === modId && next.module.doneN > 0) {
+      const frame = requestAnimationFrame(() => {
+        if (curRef.current?.getBoundingClientRect().top > innerHeight - 140)
+          curRef.current.scrollIntoView({ behavior: 'instant', block: 'center' })
+      })
+      return () => cancelAnimationFrame(frame)
+    }
   }, [view, modId])
 
   const activeMod = useMemo(() => {
@@ -127,9 +140,8 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', off) }
   }, [pop])
 
-  const tap = (m, n, fogged = false) => {
+  const tap = (m, n) => {
     if (m.proLock) return openPro()
-    if (fogged) return notify(tr('Урок скрыт туманом: сначала пройди предыдущие уроки'))
     if (m.locked && !m.proLock) return setChal(m)
     if (n.locked) return notify(n.kind === 'test' ? tr(`Проверка откроется после ещё ${n.need} ур.`) : tr('Шаг пока закрыт'))
     navigator.vibrate?.(6)
@@ -141,6 +153,7 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
     if (m.locked && !m.proLock) return setChal(m)
     setModId(m.id)
     setView('path')
+    window.scrollTo({ top: 0 })
   }
 
   return (
@@ -150,6 +163,7 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
           <h1>{tr('Путь')}</h1>
         </div>
         <div className="path-stats">
+          {onSignIn && <button type="button" className="sc sign-in" onClick={onSignIn}>{tr('Войти')}</button>}
           <button type="button" className="sc" style={{ '--c': liveStreak(state) ? '#f97316' : 'var(--muted)' }} onClick={() => setStreakOpen(true)} aria-label={`${tr('Серия')}: ${liveStreak(state)}`}>
             <Icon name="flame" size={20} fill="currentColor" />
             <b>{liveStreak(state)}</b>
@@ -166,7 +180,6 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
         const review = reviewDue(state)
         return (
           <section className="hero2" style={{ '--c': next?.module.color || 'var(--green)' }}>
-            <Beam color={next?.module.color || 'var(--green)'} />
             <div className="hero2-say">
               <Mascot mood={g.mood} size={56} anim />
               <div>
@@ -189,8 +202,8 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
               >
                 <span className="hero2-go-ico"><Icon name={next.module.icon} size={24} /></span>
                 <span className="hero2-go-t">
-                  <small>{tr('Продолжить')}</small>
-                  <b>{next.node.kind === 'read' ? tr('Конспект') : next.node.lesson.title}</b>
+                  <small>{tr(totals.done ? 'Продолжить' : 'Начать')} · {next.node.min} {tr('мин')}</small>
+                  <b>{next.node.kind === 'read' ? tr(next.chapter.title) : tr(next.node.lesson.title)}</b>
                   <em>{next.module.title}</em>
                 </span>
                 <span className="hero2-go-arr"><Icon name="chevron" size={20} /></span>
@@ -219,7 +232,38 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
 
       {view === 'list' && (
         <div className="jp-list">
-          {stages.map((st) => (
+          <div className="topic-tools">
+            <label>
+              <Icon name="search" size={18} />
+              <input type="search" value={query} aria-label={tr('Поиск по урокам')} placeholder={tr('Поиск по урокам')} onChange={e => setQuery(e.target.value)} />
+            </label>
+            <button type="button" aria-label={tr('Закладки')} aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>
+              <Icon name={savedOnly ? 'saved' : 'bookmark'} size={18} />{state.bookmarks.length}
+            </button>
+          </div>
+          {filtering ? (
+            <section className="jp-stage">
+              <div className="jp-st" role="status">
+                <b>{tr(savedOnly ? 'Закладки' : 'Найдено')} · {results.length}</b>
+                {!results.length && <small>{tr(savedOnly && !search ? 'Добавляйте уроки в закладки на экране теории.' : 'Попробуйте другое название.')}</small>}
+              </div>
+              {results.map(({m, c, n}) => (
+                <button key={n.id} type="button" className="jp-mc" style={{ '--c': m.color }}
+                  onClick={() => {
+                    if (m.proLock || m.locked) return openMod(m)
+                    if (!c.open || n.locked) return notify(tr('Сначала завершите предыдущие шаги'))
+                    openLesson(n.lesson)
+                  }}>
+                  <Tile name={n.done ? 'check' : KIND[n.kind][0]} color={m.color} size={40} />
+                  <span className="jp-mc-t">
+                    <b>{n.kind === 'read' ? tr(c.title) : tr(n.lesson.title)}</b>
+                    <small>{tr(KIND[n.kind][1])} · {tr(m.title)} · {n.min} {tr('мин')}</small>
+                  </span>
+                  <Icon name={m.proLock ? 'crown' : m.locked || !c.open || n.locked ? 'lock' : 'chevron'} size={16} />
+                </button>
+              ))}
+            </section>
+          ) : stages.map((st) => (
             <section key={st.id} className="jp-stage">
               <div className="jp-st">
                 <div className="jp-st-t">
@@ -265,13 +309,8 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
 
       {view === 'path' && activeMod && (() => {
         const { m, st } = activeMod
-        let nodeIdx = 0, lessonNum = 0, fogged = false
+        let nodeIdx = 0, lessonNum = 0
         const world = WORLD_OF[m.id] ?? 'forest'
-        // туман: с первого закрытого шага или через 4 шага после текущего
-        const flat = (m.chapters || []).filter((c) => c.open || m.done).flatMap((c) => c.nodes)
-        const curAt = flat.findIndex((n) => n.id === next?.node?.id)
-        const lockAt = flat.findIndex((n) => n.locked && n.id !== next?.node?.id)
-        const fogAt = Math.min(lockAt < 0 ? Infinity : lockAt, curAt < 0 ? Infinity : curAt + 4)
         return (
           <div className="jp-path">
             <div className="jp-path-head" style={{ '--c': m.color }}>
@@ -286,15 +325,11 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
               <Tile name={m.icon} color={m.color} size={44} />
             </div>
             <div className="world" data-world={world}>
-            <span className="w-ground" aria-hidden="true" />
-            <span className="w-detail" aria-hidden="true" />
-            <span className="w-horizon" aria-hidden="true" />
-            <WorldAmbient world={world} />
-            <ul className="jp-track">
+            <div className="jp-track">
               {(m.chapters || []).map((c, ci) => {
                 if (!c.open && !m.done) return null
                 return (
-                  <div key={c.id} className="jp-chap-block">
+                  <section key={c.id} className="jp-chap-block">
                     <div className="jp-chap-label" style={{ '--c': m.color }}>
                       <b>{c.title}</b>
                     </div>
@@ -302,10 +337,8 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
                       const i = nodeIdx++
                       const isCur = next?.node?.id === n.id
                       const num = n.kind === 'lesson' ? ++lessonNum : null
-                      const fog = !fogged && i >= fogAt && (fogged = true)
                       return (
                         <div key={n.id} ref={isCur ? curRef : undefined}>
-                          {fog && <CloudBank />}
                           <PathNode
                             n={n}
                             color={m.color}
@@ -314,7 +347,7 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
                             num={num}
                             last={ni === c.nodes.length - 1}
                             world={world}
-                            onOpen={() => tap(m, n, i >= fogAt)}
+                            onOpen={() => tap(m, n)}
                           />
                           {pop === n.id && <LessonPop n={n} idx={i} color={m.color} onStart={() => { setPop(null); openLesson(n.lesson) }} />}
                         </div>
@@ -327,10 +360,10 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
                         <button type="button" onClick={() => onFullCourse?.(m.id)}>{tr('Пройти все уроки')}</button>
                       </div>
                     )}
-                  </div>
+                  </section>
                 )
               })}
-            </ul>
+            </div>
             </div>
           </div>
         )
@@ -356,6 +389,8 @@ export default function Learn({ state, hearts, openLesson, openPro, notify, onFu
             return (
               <div className="streak-sheet">
                 <div className="streak-big"><Icon name="flame" size={48} fill="currentColor" /><b>{liveStreak(state)}</b><span>{tr('дн. подряд')}</span></div>
+                <p className="streak-best">{tr('Цель на сегодня')} · {state.activity?.[todayKey] ?? 0} / {state.profile.goal} XP</p>
+                <ProgressBar value={state.activity?.[todayKey] ?? 0} max={state.profile.goal} />
                 <p className="streak-best">{tr('Лучшая серия')}: {state.bestStreak} {tr('дн.')}</p>
                 <div className="streak-week">
                   {week.map((d) => {

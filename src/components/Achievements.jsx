@@ -76,15 +76,12 @@ export default function Achievements({ state, onOpen }) {
   )
 }
 
-/** Окно получения новой награды: медаль «выпрыгивает», вокруг искры. Закрывается само или по нажатию. */
 export function AchUnlock({ a, onClose }) {
   useLang()
   return (
     <div className="ach-unlock" role="alertdialog" aria-label={`${tr('Новое достижение')}: ${tr(a.title)}`} onClick={onClose}>
       <div className="ach-unlock-card" style={{ '--c': achMeta(a).color }} onClick={(e) => e.stopPropagation()}>
-        <span className="ach-unlock-rays" aria-hidden="true" />
-        {Array.from({ length: 10 }, (_, i) => <i key={i} className="ach-unlock-spark" style={{ '--a': `${i * 36}deg` }} aria-hidden="true" />)}
-        <Badge a={a} on size={92} />
+        <Badge a={a} on size={70} />
         <small>{tr('Новое достижение')}</small>
         <h2>{tr(a.title)}</h2>
         <p>{tr(a.text)}</p>

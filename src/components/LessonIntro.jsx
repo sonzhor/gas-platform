@@ -40,7 +40,7 @@ export default function LessonIntro({ lesson, pic, qs, xp, onStart }) {
     <div className="pop lesson-intro li3">
       <small className="kicker" style={{ '--c': lesson.color }}><Icon name={lesson.test ? 'target' : 'book'} size={14} /> {tr(kind)}</small>
       <h1>{lesson.title}</h1>
-      {pic && <QImage id={pic} />}
+      {pic && <QImage study id={pic} />}
       {pts.length >= 2 ? (
         <section className="kons" aria-label={tr('Конспект урока')}>
           <header>

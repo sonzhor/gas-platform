@@ -1,3 +1,6 @@
+import { INFO } from './capitals'
+import { varyQuestion } from '../lib/vary'
+
 // Флаги стран. Ключ — числовой код ISO 3166-1 (как в world-atlas и INFO), значение — буквенный код ISO 3166-1 alpha-2.
 const ISO2 = {
   '004': 'AF', '008': 'AL', '012': 'DZ', '024': 'AO', '031': 'AZ', '032': 'AR', '036': 'AU', '040': 'AT',
@@ -24,7 +27,35 @@ const ISO2 = {
 }
 
 // Файл флага: public/flags/<alpha-2>.svg (плоские векторные флаги в одном стиле, ~1–30 КБ каждый, грузятся по мере показа)
+export const flagCode = id => ISO2[String(id ?? '').padStart(3, '0')]?.toLowerCase()
+
 export const flagUrl = (id) => {
-  const a = ISO2[String(id ?? '').padStart(3, '0')]
-  return a ? `${import.meta.env.BASE_URL}flags/${a.toLowerCase()}.svg` : ''
+  const a = flagCode(id)
+  return a ? `${import.meta.env.BASE_URL}flags/${a}.svg` : ''
+}
+
+// Подбираем похожие флаги, чтобы ученик замечал детали рисунка.
+// Один и тот же набор вариантов можно восстановить при интервальном повторении.
+const groups = [
+  ['fr', 'it', 'ie', 'be', 'ro', 'td'], ['nl', 'lu', 'ru', 'si', 'sk', 'hr'],
+  ['se', 'dk', 'fi', 'is', 'no'], ['au', 'nz', 'fj'], ['co', 'ec', 've'],
+  ['jp', 'bd', 'pw'], ['at', 'lv', 'pe', 'ca'], ['ar', 'uy', 'gt', 'hn'],
+  ['kz', 'kg', 'uz', 'tj', 'tm'], ['de', 'be', 'lt'], ['cn', 'vn', 'ma'],
+]
+const countries = Object.entries(INFO).filter(([id]) => flagCode(id))
+export function flagQuestions() {
+  const names = new Map(countries.map(([id, c]) => [flagCode(id), c.name]))
+  return countries.map(([id, { name, cap }], i) => {
+    const code = flagCode(id)
+    const group = groups.find(g => g.includes(code)) || []
+    const others = group.filter(k => k !== code && names.has(k)).map(k => names.get(k))
+    for (let j = 1; others.length < 2; j++) {
+      const candidate = countries[(i + j * 13) % countries.length][1].name
+      if (candidate !== name && !others.includes(candidate)) others.push(candidate)
+    }
+    return varyQuestion({
+      q: 'Чей это флаг?', img: `flag:${code}`, options: [name, ...others.slice(0, 2)], answer: 0,
+      why: `${cap} — столица страны «${name}».`,
+    })
+  })
 }

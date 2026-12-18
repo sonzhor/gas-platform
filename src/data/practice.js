@@ -1,9 +1,19 @@
 // Тренировки: вопросы генерируются заново при каждом запуске из списка стран (INFO + карта).
+import { flagQuestions } from './flags'
 import { INFO } from './capitals'
 import { COUNTRIES, nameOf } from './world'
 import { ISLANDS, LEVELS } from './islands'
 
-const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
+const shuffle = (items) => {
+  const a = [...items]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const item = a[i]
+    a[i] = a[j]
+    a[j] = item
+  }
+  return a
+}
 export const quizPool = COUNTRIES.filter((c) => INFO[c.id])
 // Страны крупнее ~4° реально найти на глобусе пальцем
 export const findPool = quizPool.filter((c) => c.size >= 4)
@@ -52,7 +62,11 @@ export const capitalsInputLesson = () => base('practice-capitals-input', 'Сто
     why: `${INFO[c.id].cap} — столица ${nameOf(c.id)}.`,
   })))
 
+export const flagLesson = () => base('practice-flags', 'Флаги мира', 'flag', '#0891b2', 'Узнайте восемь стран по флагам. После ответа появится столица страны.',
+  shuffle(flagQuestions()).slice(0, 8))
+
 export const PRACTICE = [
+  ['flags', 'flag', '#0891b2', 'Флаги мира', 'Узнайте страну по флагу', flagLesson],
   ['capitals', 'landmark', '#8b5cf6', 'Столицы', '10 вопросов', capitalsLesson],
   ['capitals-in', 'edit', '#a855f7', 'Столицы · ввод', '10 вопросов с клавиатуры', capitalsInputLesson],
   ['find', 'target', '#ec4899', 'Найди на карте', '8 заданий на глобусе', findLesson],

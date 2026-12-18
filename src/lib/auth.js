@@ -1,5 +1,5 @@
 import { api, getToken, isOnline, setToken, viaServer } from './api'
-import { dropState, loadState, newState, saveState } from './store'
+import { GUEST, dropState, loadState, newState, saveState } from './store'
 
 // Два режима. С сервером (npm run server): аккаунты, прогресс и друзья на backend, токен в localStorage.
 // Без сервера: ДЕМО-аккаунты в localStorage (пароль — SHA-256, это НЕ защита).
@@ -25,14 +25,31 @@ function startSession(r) { // ответ сервера → локальная �
   return r.user.id
 }
 
-export async function register({ name, username, email, password, avatar, goal, theme }) {
+// Только новый аккаунт и только по явному выбору ученика. Не переносим
+// профиль, подписку и настройки с общего устройства.
+export function hasGuestProgress() {
+  const guest = loadState(GUEST)
+  return !!(guest.stats.answered || guest.records.games || guest.bookmarks?.length)
+}
+function registrationState(profile, carry) {
+  const state = newState(profile)
+  if (carry) {
+    const guest = loadState(GUEST)
+    for (const field of ['completed', 'activity', 'stats', 'srs', 'mistakes', 'seen', 'xp', 'lastDay', 'streak', 'bestStreak', 'records', 'hearts', 'acc', 'unlocked', 'bookmarks']) {
+      state[field] = guest[field]
+    }
+  }
+  return state
+}
+
+export async function register({ name, username, email, password, avatar, goal, theme, carry }) {
   const profile = { name: name.trim(), avatar, goal, theme }
   if (isOnline()) {
     const r = await api('/register', { method: 'POST', body: { email, username, password } })
     const id = startSession(r)
     // Был демо-аккаунт с этим email → переносим его прогресс на сервер
     const demo = read(USERS, []).find((u) => u.email === email.trim().toLowerCase())
-    saveState(id, demo ? loadState(demo.id) : newState(profile)) // первый PUT /api/state уйдёт сам
+    saveState(id, demo && !carry ? loadState(demo.id) : registrationState(profile, carry)) // первый PUT /api/state уйдёт сам
     return { id, recoveryCode: r.recoveryCode }
   }
   email = email.trim().toLowerCase()
@@ -40,7 +57,7 @@ export async function register({ name, username, email, password, avatar, goal, 
   if (users.some((u) => u.email === email)) throw new Error('Этот email уже зарегистрирован. Войдите в аккаунт.')
   const id = globalThis.crypto?.randomUUID?.() ?? String(Date.now())
   write(USERS, [...users, { id, email, pass: await hash(password) }])
-  saveState(id, newState(profile))
+  saveState(id, registrationState(profile, carry))
   write(SESSION, id)
   return { id }
 }
@@ -68,9 +85,9 @@ export async function googleSignIn(credential) {
   const r = await api('/auth/google', { method: 'POST', body: { credential } })
   return r.status === 'ok' ? { status: 'ok', id: startSession(r) } : r // new { ticket, email, name, username } | link { ticket, email }
 }
-export async function googleRegister({ ticket, username, name, avatar, goal, theme }) {
+export async function googleRegister({ ticket, username, name, avatar, goal, theme, carry }) {
   const id = startSession(await api('/auth/google/register', { method: 'POST', body: { ticket, username } }))
-  saveState(id, newState({ name: name.trim(), avatar, goal, theme }))
+  saveState(id, registrationState({ name: name.trim(), avatar, goal, theme }, carry))
   return { id }
 }
 export const googleLink = async (ticket, password) => startSession(await api('/auth/google/link', { method: 'POST', body: { ticket, password } }))

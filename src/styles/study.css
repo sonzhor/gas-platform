@@ -1,0 +1,94 @@
+.study-figure {
+  --diagram-green: #08724d;
+  --diagram-blue: #1768b1;
+  --diagram-gold: #ce8618;
+  --diagram-fill: #e6f6ef;
+  --diagram-line: #cfddd6;
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+[data-theme='dark'] .study-figure {
+  --diagram-green: #76dcac;
+  --diagram-blue: #79c8ff;
+  --diagram-gold: #fcd484;
+  --diagram-fill: #213f38;
+  --diagram-line: #41574f;
+}
+.study-figure > svg { width: min(100%, 380px); display: block; }
+.study-choices { display: flex; width: 100%; justify-content: center; align-items: stretch; gap: 4px; }
+.study-choices button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  text-align: center;
+  font-size: .81rem;
+  font-weight: 750;
+  padding: 6px 8px;
+  color: var(--soft);
+  border-radius: 10px;
+  line-height: 1.35;
+}
+.study-choices button[aria-pressed="true"] { background: var(--diagram-fill); color: var(--diagram-green); }
+.study-choices button:hover { color: var(--diagram-green); }
+.study-range {
+  display: grid;
+  grid-template-columns: minmax(5.5em, auto) minmax(48px, 1fr) minmax(5em,auto);
+  width: 100%;
+  gap: 8px;
+  align-items: center;
+  font-size: .82rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.study-range b { text-align: right; font-variant-numeric: tabular-nums; color: var(--diagram-blue); }
+.study-range input { width: 100%; height: 36px; cursor: pointer; min-width: 0; accent-color: var(--diagram-blue); }
+.study-figure figcaption { font-size: .88rem; color: var(--soft); text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-change { animation: study-in .25s ease-out; }
+  .shape-section { transition: ry .4s, cy .4s; }
+  .direction-arrow { transition: transform .26s; }
+  .study-choices button { transition: color .15s, background .15s; }
+}
+@keyframes study-in { from { opacity: .3; transform: translateY(3px); } }
+@media (max-width: 410px) {
+  .study-figure { padding-inline: 7px; }
+  .study-choices button { font-size: .76rem; padding-inline: 5px; }
+}
+
+.study-title { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.study-title h1 { min-width: 0; overflow-wrap: anywhere; }
+.study-title button { flex: none; }
+.study-index { display: flex; align-items: center; justify-content: center; margin-block: -8px; }
+.study-index button { display: grid; place-items: center; padding: 0 3px; height: 34px; }
+.study-index i { display: block; height: 4px; width: 24px; border-radius: 2px; background: var(--line); transition: background .2s; }
+.study-index button[aria-current] i { background: var(--green); }
+.study-index button:hover i { background: var(--muted); }
+.study-notes { font-size: .88rem; line-height: 1.5; color: var(--soft); }
+.study-notes p { margin: 8px 0; }
+.study-notes summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
+.study-notes summary:hover, .study-mark[aria-pressed="true"] { color: var(--green); }
+.study-mark[aria-pressed="true"] { background: var(--green-l); }
+.study-session .top .pills { gap: 6px; }
+:root .study-session .rd3 .rd-say { margin: 0; }
+:root .study-session .rd3 .rd-say .bubble { padding: 10px 14px; border-radius: 14px; }
+:root .study-session .rd3 .rd-say .bubble b { font-size: .91rem; line-height: 1.5; }
+:root .study-session .reader.rd3 .text { margin: 0; }
+:root .study-session .reader.rd3 .rd-nav { margin-top: 0; }
+:root .study-session .reader.rd3 .rd-nav button { margin: 0; min-width: 0; padding-inline: 10px; }
+:root .study-session .reader.rd3 .rd-nav button:last-child { flex: 2.4; }
+:root .study-session .kicker { color: var(--soft); background: none; padding-inline: 0; }
+:root .study-session .qimg.flag { width: min(100%, 310px); padding: 10px; border: 0; background: transparent; }
+:root .study-session .qimg.flag img { width: 180px; max-width: 100%; }
+@media (max-width: 425px) {
+  :root .study-session .reader.rd3 { gap: 10px; }
+  :root .study-session .reader.rd3 .rd-say { margin: 0; }
+  :root .study-session .top .chip { padding: 0 8px; }
+  :root .study-session .reader.rd3 .rd-nav button { font-size: .88rem; }
+  :root .study-session .reader.rd3 .rd-say .mascot { width: 42px; }
+}

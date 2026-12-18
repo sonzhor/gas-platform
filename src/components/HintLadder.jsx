@@ -3,7 +3,7 @@ import { Mascot } from './Mascot'
 import { Beam } from './Fx'
 import SpeakButton from './SpeakButton'
 import { askHint } from '../lib/ai'
-import { getLang, tr, translateText, useLang } from '../lib/i18n'
+import { tr, translateText, useLang } from '../lib/i18n'
 import '../styles/ladder.css'
 
 export const MAX_RUNG = 3
@@ -11,8 +11,8 @@ const NAMES = ['Наводящий вопрос', 'Принцип', 'Ключе�
 
 // Карточка Гаса под вопросом: подсказки по ступеням, пока ученик не найдёт ответ сам.
 // canReveal — разбор открывается только после новой попытки (или если подсказки кончились и пробовать нечего).
-export default function HintLadder({ q, topic, tried, rung, canReveal, onMore, onReveal }) {
-  useLang()
+export default function HintLadder({ q, guest, topic, tried, rung, canReveal, onMore, onReveal }) {
+  const lang = useLang()
   const [hint, setHint] = useState(null) // { rung, text, source }
   const [talking, setTalking] = useState(false)
   const box = useRef(null)
@@ -20,14 +20,15 @@ export default function HintLadder({ q, topic, tried, rung, canReveal, onMore, o
   useEffect(() => {
     const ctl = new AbortController()
     setHint(null)
+    const fallback = q.hints?.[rung - 1]
     askHint({
-      question: q.q, topic, rung, lang: getLang(), tried,
+      question: q.q, topic, rung, lang, tried,
       options: (q.options ?? []).map((o) => translateText(o)),
       // эталон нужен только серверной проверке «не проговорился ли ИИ»; в модель он не уходит
       answers: q.type === 'input' ? (q.answers ?? []).flatMap((a) => [a, translateText(a)]) : [q.options[q.answer], translateText(q.options[q.answer])],
-    }, ctl.current).then((h) => { if (!ctl.signal.aborted) setHint({ rung, ...h }) })
+    }, ctl.signal, { guest, fallback: fallback && tr(fallback) }).then((h) => { if (!ctl.signal.aborted) setHint({ rung, ...h }) })
     return () => ctl.abort()
-  }, [rung])
+  }, [rung, lang, guest, q])
 
   useEffect(() => { box.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [hint, rung])
 

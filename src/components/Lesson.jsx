@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { nameOf } from '../data/world'
 import { XP_PER_ANSWER } from '../lib/store'
 import { play } from '../lib/sound'
-import { Icon, Tile } from './Icon'
+import { Icon } from './Icon'
 import WorldMap from './WorldMap'
 import { tr, optLetter } from '../lib/i18n'
 import { rememberSeen } from '../lib/seen'
 import Confetti from './Confetti'
 import QImage, { LESSON_IMG } from './QImage'
-import { Mascot, LessonArt, GasSays } from './Mascot'
+import { Mascot } from './Mascot'
 import { reaction, resultLine } from '../lib/gas'
 import { Inf, Sheet } from './ui'
 import { checkTyped } from '../lib/typed'
@@ -21,7 +21,7 @@ import { Sparkles } from './Fx'
 import { celebrate } from '../lib/fx'
 import { OrderTask, MatchTask } from './Tasks'
 import { islandName } from '../data/islands'
-import LessonIntro from './LessonIntro'
+import LessonIntro, { lessonPoints } from './LessonIntro'
 import ExplainGas from './ExplainGas'
 import { topicFig } from '../lib/topicfig'
 
@@ -54,7 +54,7 @@ function CountUp({ to, ms = 900 }) {
   return v
 }
 
-export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, onLoseHeart, onOpenPro, onFinish, onExit, getNext }) {
+export default function Lesson({ lesson, bookmarked, onBookmark, guest, calcXp, repeat, hearts, sound = true, onLoseHeart, onOpenPro, onFinish, onExit, getNext }) {
   const qs = lesson.questions
   const [step, setStep] = useState(-1) // -1 = объяснение/конспект, qs.length = итог
   const [explainOpen, setExplainOpen] = useState(false) // «Объясни Гасу» на итогах
@@ -92,10 +92,10 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
   const tryExitRef = useRef(tryExit)
   tryExitRef.current = tryExit
   useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape' && !confirmExit) tryExitRef.current() }
+    const k = (e) => { if (e.key === 'Escape' && !confirmExit && !explainOpen && !document.querySelector('[role=dialog]')) tryExitRef.current() }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
-  }, [confirmExit])
+  }, [confirmExit, explainOpen])
 
   const q = qs[step]
   const pic = lesson.img || LESSON_IMG[lesson.id] || topicFig(lesson) || lesson.fig // своя картинка, по теме урока или иллюстрация главы
@@ -106,13 +106,22 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
   const [typed, setTyped] = useState('')
   const stars = score === qs.length ? 3 : score >= qs.length * 0.6 ? 2 : score > 0 ? 1 : 0
 
-  useEffect(() => { if (picked !== null) fb.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [picked])
-  useEffect(() => { if (picked !== null) setTimeout(() => nextBtn.current?.focus(), 80) }, [picked])
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [ci, step, fixOpen])
+  useEffect(() => {
+    if (picked === null) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.calm === 'on'
+    fb.current?.scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'nearest' })
+    nextBtn.current?.focus({ preventScroll: true })
+  }, [picked])
 
   // Клавиатура: 1–3 / АБВ, Enter, H — подсказка
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || dead || confirmExit || explainOpen || fixOpen) return
+      if (e.target.closest?.('input, textarea, select, [role=dialog]')) return
+      if (e.target.closest?.('button, summary') && ['Enter', ' '].includes(e.key)) return
       if (step < 0) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cards && ci < cards.length - 1 ? setCi(ci + 1) : setStep(0) }
         return
@@ -126,7 +135,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
         return
       }
       if (isMap || isInput || isTask) return
-      const map = { '1': 0, '2': 1, '3': 2, 'а': 0, 'б': 1, 'в': 2, 'a': 0, 'b': 1, 'c': 2 }
+      const map = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, 'а': 0, 'б': 1, 'в': 2, 'г': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 }
       const i = map[e.key.toLowerCase()]
       if (i != null && i < (q?.options?.length ?? 0) && !faded.includes(i) && !help?.tried.includes(i)) {
         e.preventDefault()
@@ -218,12 +227,14 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
   }
 
   const hint = () => {
-    if (!hints || picked !== null || hinted || faded.length || help) return
+    if (!q || !hints || picked !== null || hinted || faded.length || help) return
     setHints((h) => h - 1)
     play('click', sound)
     if (isMap || isInput || isTask) return setHinted(true)
-    const pool = q.options.map((_, i) => i).filter((x) => x !== q.answer)
-    setFaded(pool.sort(() => Math.random() - 0.5).slice(0, 1))
+    const correct = isMulti ? q.answer : [q.answer]
+    const pool = q.options.map((_, i) => i).filter(x => !correct.includes(x))
+    if (isMulti) setSel(selected => selected?.filter(x => x !== pool[0]) ?? null)
+    setFaded(pool.slice(0, 1))
   }
 
   const next = () => {
@@ -257,20 +268,31 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
     </section>
   )
 
+  const theorySteps = cards?.length ?? 1
+  const progress = step < 0 ? ci : theorySteps + step + Number(picked !== null)
+  const total = theorySteps + qs.length
+  const showNotes = q && !lesson.test && !lesson.proChallenge && !lesson.practice && !lesson.review
   return (
-    <section className={`lesson ${lesson.proChallenge ? 'pro-ch' : ''}`}>
+    <section className={`lesson study-session ${lesson.proChallenge ? 'pro-ch' : ''}`}>
       <header className="top">
         <button className="icon" onClick={tryExit} aria-label="Выйти"><Icon name="x" size={20} /></button>
-        <div className="bar flex"><i style={{ width: `${Math.max(0, step) / qs.length * 100}%` }} /></div>
+        <div className="bar flex" role="progressbar" aria-label={tr('Прогресс урока')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={progress}>
+          <i style={{ width: `${progress / total * 100}%` }} />
+        </div>
         {lesson.proChallenge && step >= 0 && step < qs.length && (
           <ChallengeTimer seconds={lesson.timeLimit || 180} onExpire={() => setStep(qs.length)} />
         )}
         <div className="pills">
           {lesson.demoPro && <span className="chip demo-pro" title={tr('Демо GAS Pro: подписка не оформлена')}><Icon name="crown" size={14} />{tr('Демо')}</span>}
           {combo >= 2 && <span className="chip hot" key={combo}><Icon name="flame" size={14} />×{combo}</span>}
-          <button className="chip" disabled={!hints || picked !== null || hinted || faded.length > 0 || !!help} onClick={hint} aria-label="Подсказка">
+          {onBookmark && step < 0 && (
+            <button type="button" className="icon study-mark" aria-pressed={bookmarked} aria-label={tr(bookmarked ? 'Убрать из закладок' : 'В закладки')} onClick={onBookmark}>
+              <Icon name={bookmarked ? 'saved' : 'bookmark'} size={18} />
+            </button>
+          )}
+          {q && <button className="chip" disabled={!hints || picked !== null || hinted || faded.length > 0 || !!help || (isMulti && q.answer.length === q.options.length)} onClick={hint} aria-label="Подсказка">
             <Icon name="bulb" size={20} />{hints}
-          </button>
+          </button>}
           <span className="chip heart" key={`h${localHearts}`}><Icon name="heart" size={20} />{localHearts === Infinity ? <Inf size={18} /> : (Number.isInteger(localHearts) ? localHearts : localHearts.toFixed(1))}</span>
         </div>
       </header>
@@ -279,8 +301,11 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
         <div key={ci} className="pop reader rd3">
           <small className="kicker" style={{ '--c': lesson.color }}><Icon name={lesson.read ? 'book' : 'bulb'} size={14} /> {`${lesson.read ? 'Конспект' : 'Объяснение'} · ${ci + 1}/${cards.length}`}</small>
           {ci === 0 && lesson.goal && <div className="rd-goal"><Icon name="target" size={18} /><div><small>Цель урока</small><p>{lesson.goal}</p></div></div>}
-          <h1>{cards[ci].h}</h1>
-          {(cards[ci].fig || (ci === 0 && pic)) && <QImage key={cards[ci].fig || pic} id={cards[ci].fig || pic} />}
+          <div className="study-title">
+            <h1>{cards[ci].h}</h1>
+            <SpeakButton text={() => sentences([cards[ci].h, cards[ci].p, cards[ci].key, cards[ci].fact].filter(Boolean).map(translateText))} />
+          </div>
+          {(cards[ci].fig || (ci === 0 && pic)) && <QImage study key={cards[ci].fig || pic} id={cards[ci].fig || pic} />}
           <p className="text">{cards[ci].p}</p>
           {cards[ci].example && (
             <div className="rd-example">
@@ -290,9 +315,11 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
               <p className="rd-answer">Ответ: <b>{cards[ci].example.answer}</b></p>
             </div>
           )}
-          {cards[ci].key && <div className="rd-say"><Mascot mood={ci === cards.length - 1 ? 'cheer' : 'happy'} size={76} /><div className="bubble"><small>Запомните</small><b>{cards[ci].key}</b></div></div>}
+          {cards[ci].key && <div className="rd-say"><Mascot mood={ci === cards.length - 1 ? 'cheer' : 'happy'} size={52} /><div className="bubble"><small>Запомните</small><b>{cards[ci].key}</b></div></div>}
           {cards[ci].fact && <div className="rd-fact"><Icon name="bulb" size={18} /><div><small>Интересно</small><p>{cards[ci].fact}</p></div></div>}
-          <div className="rd-dots">{cards.map((_, i) => <i key={i} className={i === ci ? 'on' : i < ci ? 'done' : ''} />)}</div>
+          <div className="study-index">{cards.map((card, i) =>
+            <button type="button" key={i} aria-label={tr(card.h)} title={tr(card.h)} aria-current={i === ci ? 'step' : undefined} onClick={() => setCi(i)}><i /></button>
+          )}</div>
           <div className="rd-nav">
             {ci > 0 && <button className="btn ghost" onClick={() => setCi(ci - 1)}>{tr('Назад')}</button>}
             <button className="btn" onClick={() => { play('click', sound); ci < cards.length - 1 ? setCi(ci + 1) : setStep(0) }}>{ci < cards.length - 1 ? tr('Дальше') : `Проверить себя · ${qs.length} вопр.`}</button>
@@ -370,8 +397,15 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
               )}
             </>
           )}
+          {showNotes && (
+            <details className="study-notes">
+              <summary><Icon name="book" size={16} />{tr('Заглянуть в конспект')}</summary>
+              {cards ? cards.map(card => <p key={card.h}><b>{card.h}</b> {card.p}</p>)
+                : lessonPoints(lesson).map((point, i) => <p key={i} translate="no">{point}</p>)}
+            </details>
+          )}
           {help && picked === null && (
-            <HintLadder key={step} q={q} topic={lesson.title} rung={help.rung} canReveal={canReveal}
+            <HintLadder key={step} guest={guest} q={q} topic={lesson.title} rung={help.rung} canReveal={canReveal}
               tried={help.tried.map((t) => (isInput ? String(t) : translateText(q.options[t])))}
               onMore={() => setHelp({ ...help, rung: Math.min(MAX_RUNG, help.rung + 1) })}
               onReveal={() => setPicked(help.tried[help.tried.length - 1])} />
@@ -380,7 +414,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
             <div ref={fb} className={`feedback ${isCorrect(picked) ? 'right' : 'wrong'} ${!isCorrect(picked) && pickedMiss(q, picked, isMulti, isInput, isMap) ? 'long' : ''}`}>
               {(() => {
                 const ok = isCorrect(picked)
-                const r = reaction({ ok, n: step, combo, run, xp: XP_PER_ANSWER })
+                const r = reaction({ ok, n: step, combo, run, xp: repeat ? XP_PER_ANSWER / 2 : XP_PER_ANSWER })
                 const solved = ok && !!help // ответ найден после подсказки: хвалим за попытку, XP не начисляем
                 const head = solved ? tr('Получилось!') : !ok ? tr(r.word) : r.combo ? `Комбо ×${r.combo}! +${r.xp} XP` : `${tr(r.word)} +${r.xp} XP`
                 const note = solved ? 'Ответ найден с подсказкой. Этот вопрос вернётся на повторение.' : r.note
@@ -395,9 +429,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
                 <p className="fb-miss"><b>Почему не так.</b> {pickedMiss(q, picked, isMulti, isInput, isMap)}</p>
               )}
               <p>{!isCorrect(picked) && pickedMiss(q, picked, isMulti, isInput, isMap) ? <b>Как правильно. </b> : null}{q.why}</p>
-              {isInput && !isCorrect(picked) && (
-                <p className="typed-hint" style={{ marginTop: 4 }}>Правильный ответ: <b>{q.answers?.[0]}</b></p>
-              )}
+
               <button ref={nextBtn} className="btn dark" onClick={next}>
                 {step === qs.length - 1 ? tr('Завершить') : tr('Дальше')}
               </button>
@@ -420,6 +452,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
           </div>
           <h1>{stars >= 2 ? <Sparkles>{`${score} из ${qs.length}`}</Sparkles> : `${score} из ${qs.length}`}</h1>
           <p className="xp">+<CountUp to={earned?.xp ?? calcXp(score)} /> XP</p>
+          {guest && <small>{tr('Прогресс сохранён в этом браузере')}</small>}
           {ladders > 0 && (
             <div className="self-score">
               <span><b>{score}</b><small>{tr('Без подсказок')}</small></span>
@@ -430,7 +463,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
           <p className="text">
             <b className="res-head">{tr(resultLine(stars, score, qs.length).head)}</b>{' '}
             {score === qs.length
-              ? 'Бонус +20 XP.'
+              ? (earned?.repeat ? 'Бонус +10 XP.' : 'Бонус +20 XP.')
               : tr(resultLine(stars, score, qs.length).note)}
             {(earned ? earned.repeat : repeat) && ' Повторное прохождение даёт половину XP.'}
           </p>
@@ -456,7 +489,7 @@ export default function Lesson({ lesson, calcXp, repeat, hearts, sound = true, o
               </details>
             </div>
           )}
-          {!lesson.test && !lesson.review && !lesson.srsReview && !lesson.proChallenge && lesson.text && (
+          {!guest && !lesson.test && !lesson.review && !lesson.srsReview && !lesson.proChallenge && lesson.text && (
             <button type="button" className="res-explain" onClick={() => setExplainOpen(true)}>
               <Mascot mood="wave" size={44} anim={false} />
               <span><b>{tr('Объясни Гасу')}</b><small>{tr('Расскажи тему своими словами — так она запомнится надолго')}</small></span>

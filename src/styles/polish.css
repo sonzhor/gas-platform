@@ -195,34 +195,11 @@ html { scroll-behavior: smooth; text-rendering: optimizeLegibility; }
   .card { padding: 22px; border-radius: 20px; }
 }
 
-/* Путь: основная колонка + прилипающая панель прогресса */
-.learn-rail { display: flex; flex-direction: column; }
+/* Путь остаётся в центре свободной области на больших экранах. */
 @media (min-width: 1100px) {
-  .learn {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 21.5rem;
-    column-gap: 56px;
-    align-items: start;
-    overflow: clip;
-  }
-  .learn > .learn-head { grid-column: 1 / -1; margin-bottom: 8px; }
-  .learn > .learn-rail {
-    grid-column: 2;
-    grid-row: 2 / span 12;
-    position: sticky;
-    top: 32px;
-    gap: 16px;
-    margin-top: 16px;
-    padding: 22px;
-    border-radius: 24px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    box-shadow: var(--sh-1);
-  }
-  .learn-rail .learn-overview { margin: 0; }
-  .learn-rail .learn-overview .bar { height: 10px; }
-  .learn > :not(.learn-head):not(.learn-rail) { grid-column: 1; }
-  .jp-tabs { margin-top: 16px; max-width: 28rem; }
+  .app > main > .page:has(> .learn) { max-width: 41rem; }
+  .learn > .learn-head { margin-bottom: 8px; }
+  .jp-tabs { margin-top: 16px; }
   .jp-track { max-width: 34rem; margin-inline: auto; }
   .jp-node { --amp: 84px; }
   .jp-cap { max-width: 190px; }

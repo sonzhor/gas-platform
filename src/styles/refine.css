@@ -1,5 +1,5 @@
 /* Wordmark GAS: текстовый знак, плотный трекинг, зелёная точка-акцент */
-.wordmark-text{display:inline-flex;align-items:baseline;font-family:'Manrope',system-ui,sans-serif;font-weight:800;line-height:1;letter-spacing:-.055em;color:var(--text);font-feature-settings:normal}
+.wordmark-text{display:inline-flex;align-items:baseline;font-family:'Manrope Variable',system-ui,sans-serif;font-weight:800;line-height:1;letter-spacing:-.055em;color:var(--text);font-feature-settings:normal}
 .wordmark-text i{display:inline-block;width:.2em;height:.2em;margin-left:.06em;border-radius:50%;background:var(--dot,var(--green))}
 
 /* «Кто вы?»: список ролей, у школьника — ряд классов */

@@ -1,6 +1,7 @@
 // Мини-i18n: ключ — русская строка, значение — перевод. Нет перевода → показываем русский.
 // Переведён интерфейс (меню, заголовки, кнопки). Уроки переведены через src/lib/auto/*.json.
 import { useSyncExternalStore } from 'react'
+import { STUDY } from './dict-study'
 import { T } from './dict'
 import { E } from './dict-en'
 import { X } from './dict-extra'
@@ -10,6 +11,8 @@ const KEY = 'gas-lang'
 export const LANGS = [['ru', 'Русский'], ['kk', 'Қазақша'], ['en', 'English']]
 let lang = (() => { try { const l = localStorage.getItem(KEY); return LANGS.some((x) => x[0] === l) ? l : 'ru' } catch { return 'ru' } })()
 const subs = new Set()
+let revision = 0
+const emit = () => { revision++; subs.forEach(f => f()) }
 if (typeof document !== 'undefined') document.documentElement.lang = lang
 
 // Автопереводы (scripts/auto-translate.py) подгружаются лениво и только как запасной вариант
@@ -19,7 +22,7 @@ const loadAuto = (l) => {
   loaded[l] = true
   import(`./auto/${l}.json`).then((m) => {
     for (const [ru, t] of Object.entries(m.default)) if (D[l][ru] === undefined) D[l][ru] = t
-    subs.forEach((f) => f())
+    emit()
   }).catch(() => { loaded[l] = false })
 }
 export const getLang = () => lang
@@ -28,9 +31,13 @@ export const setLang = (l) => {
   loadAuto(l)
   try { localStorage.setItem(KEY, l) } catch { /* приватный режим */ }
   document.documentElement.lang = l
-  subs.forEach((f) => f())
+  emit()
 }
-export const useLang = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => lang)
+const subscribe = f => { subs.add(f); return () => subs.delete(f) }
+export function useLang() {
+  useSyncExternalStore(subscribe, () => revision)
+  return lang
+}
 
 const D = { en: {}, kk: {} }
 // Запасной автоперевод через сервер (/api/translate): строки, которых нет в словарях, запрашиваются пачками
@@ -52,7 +59,7 @@ async function flush() {
     const { map } = await r.json()
     let any = false
     for (const [ru, tt] of Object.entries(map || {})) if (D[l][ru] === undefined) { D[l][ru] = tt; any = true }
-    if (any) subs.forEach((f) => f())
+    if (any) emit()
   } catch { texts.forEach((k) => asked.delete(l + '|' + k)) }
 }
 const tl = (x) => D.en[x.trim()] ?? x
@@ -61,8 +68,10 @@ for (const [ru, en] of E) if (D.en[ru] === undefined) D.en[ru] = en
 // Словарь новых уроков и подписей к рисункам: не перезаписывает уже существующие переводы
 for (const [ru, en, kk] of X) { if (D.en[ru] === undefined) D.en[ru] = en; if (D.kk[ru] === undefined) D.kk[ru] = kk }
 for (const [ru, en, kk] of G) { if (D.en[ru] === undefined) D.en[ru] = en; if (kk != null && D.kk[ru] === undefined) D.kk[ru] = kk }
+for (const [ru, en, kk] of STUDY) { D.en[ru] = en; D.kk[ru] = kk }
 // Шаблоны с числами: «5 вопр.», «~3 мин»
 const PATTERNS = [
+  [/^(\d+(?:,\d+)?) км$/, { en: '$1 km', kk: '$1 км' }],
   ...gasPatterns((l, x) => D[l][x.trim()] ?? x),
   [/^(\d+) вопр\.$/, { en: '$1 questions', kk: '$1 сұрақ' }],
   [/^~(\d+) мин$/, { en: '~$1 min', kk: '~$1 мин' }],

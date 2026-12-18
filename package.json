@@ -10,10 +10,11 @@
     "start": "node server/index.js",
     "preview": "vite preview",
     "check": "node scripts/check-content.mjs",
-    "test": "node scripts/test-srs.mjs && node scripts/test-program.mjs && node scripts/test-diagnosis.mjs && node scripts/test-lessons.mjs && node scripts/test-i18n.mjs && node scripts/test-depth.mjs && node scripts/test-server.mjs && node scripts/test-billing.mjs && node scripts/test-duels.mjs && node scripts/test-google.mjs && node scripts/test-hints.mjs && node scripts/test-tts.mjs && node scripts/test-stt.mjs && node scripts/test-explain.mjs && node scripts/test-budget.mjs",
-    "audit": "node scripts/audit-content.mjs"
+    "test": "node --test scripts/*.test.mjs && npm run check",
+    "audit": "node scripts/check-content.mjs --report"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
     "d3-geo": "^3.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -1,6 +1,6 @@
 // Иллюстрации уроков. Один стиль: плоские яркие формы, минимум подписей (не больше 3–4).
 // Схемы лежат на тонированной плашке .qimg; «сцены» (небо, море) рисуют свой фон.
-const FONT = 'Manrope, system-ui, sans-serif'
+const FONT = 'Manrope Variable, system-ui, sans-serif'
 const INK = '#0f2a3d' // тёмный текст на светлых «сценах»
 const C = {
   blue: '#1cb0f6', blueD: '#1899d6', green: '#58cc02', greenD: '#46a302', orange: '#ff9600',
@@ -38,31 +38,34 @@ const Compass = () => (
     <T x="120" y="17" s="12">Север</T><T x="120" y="142" s="12">Юг</T><T x="46" y="79" s="12">Запад</T><T x="196" y="79" s="12">Восток</T>
   </Svg>
 )
-const Grid = () => (
-  <Svg label="Широта и долгота">
-    <g transform="translate(24 0)">
-    <rect x="56" y="12" width="150" height="116" rx="14" fill={C.blue} opacity=".14" />
-    {[93, 131, 169].map((x) => <line key={x} x1={x} y1="14" x2={x} y2="126" stroke={C.blue} strokeWidth="2" opacity=".35" />)}
-    {[41, 70, 99].map((y) => <line key={y} x1="58" y1={y} x2="204" y2={y} stroke={C.blue} strokeWidth="2" opacity=".35" />)}
-    <path d="M150 70 H56 M150 70 V128" stroke={C.orange} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" />
-    <circle cx="150" cy="70" r="9" fill={C.red} /><circle cx="150" cy="70" r="3.5" fill="#fff" />
-    </g>
-    <T x="76" y="74" a="end" s="11.5">широта</T><T x="174" y="146" s="11.5">долгота</T>
-  </Svg>
-)
 const Contour = () => (
   <Svg label="Горизонтали">
-    {[[1, '#bfe58a'], [.7, '#8cc84b'], [.4, '#c9a064']].map(([k, f]) => (
-      <path key={k} fill={f} d="M60 82 C50 42 100 22 142 32 C192 44 202 102 160 122 C120 142 70 128 60 82Z" transform={`translate(120 78) scale(${k}) translate(-120 -78)`} />
-    ))}
-    <T x="166" y="110" s="11" c="#2f5d0b">100</T><T x="152" y="86" s="11" c="#2f5d0b">200</T><T x="124" y="70" s="11" c="#fff">300</T>
+    {['#d6f0d1', '#a7dcaa', '#74bf8a'].map((fill,i) =>
+      <ellipse key={fill} cx="120" cy="75" rx={103-i*30} ry={65-i*18} fill={fill} stroke="#3e9165" strokeWidth="1.2" />
+    )}
+    {[100, 200, 300].map((label,i) => <T key={label} x={31+30*i} y="79" s="10" c={INK}>{label}</T>)}
+    <circle cx="129" cy="73" r="3.2" fill={INK} />
+    <T x="146" y="77" s="11" c={INK}>400</T>
   </Svg>
 )
 const Scale = () => (
   <Svg label="Масштаб">
-    {[0, 1, 2, 3].map((i) => <rect key={i} x={40 + i * 40} y="62" width="40" height="18" fill={i % 2 ? '#fff' : C.blue} stroke={C.blue} strokeWidth="2.5" />)}
-    {['0', '50', '100', '150 км'].map((t, i) => <T key={t} x={40 + i * 40 + (i === 3 ? 6 : 0)} y="102" s="12">{t}</T>)}
-    <path d="M40 52 V40 M200 52 V40 M40 46 H200" stroke={C.orange} strokeWidth="2.5" strokeLinecap="round" fill="none" /><T x="120" y="34" s="12" c={C.orange}>на местности</T>
+    <T x="120" y="35">1 см</T>
+    <path d="M95 53 V45 H145 V53" stroke="var(--text)" strokeWidth="1.5" fill="none" />
+    {[0, 1, 2].map(i => <rect key={i} x={45 + i * 50} y="62" width="50" height="15" fill={i % 2 ? '#fff' : C.blue} stroke={C.blueD} strokeWidth="1.5" />)}
+    {['0', '500', '1000', '1500 м'].map((t,i) => <T key={t} x={45 + i*50} y="99" s="11">{t}</T>)}
+    <T x="120" y="128" s="11">на местности</T>
+  </Svg>
+)
+
+const WindRose = () => (
+  <Svg label="Роза ветров">
+    <g transform="translate(120 75)">
+      {[16,32,48].map(r => <circle key={r} r={r} stroke="var(--muted)" opacity=".4" fill="none" />)}
+      {[0,45,90,135].map(a => <line key={a} x1="-49" x2="49" stroke="var(--muted)" opacity=".5" transform={`rotate(${a})`} />)}
+      <path d="M0 -45 L14 -14 24 0 13 13 0 15 -22 22 -32 0 -28 -28 Z" stroke={C.blueD} strokeWidth="2" fill={C.blue} fillOpacity=".24" />
+    </g>
+    <T x="120" y="16">С</T><T x="120" y="144">Ю</T><T x="58" y="80">З</T><T x="182" y="80">В</T>
   </Svg>
 )
 
@@ -489,7 +492,7 @@ import { FIGS2 } from './figures2'
 export const FIGS = {
   ...FIGS2,
   earthshape: EarthShape, earthlines: EarthLines,
-  compass: Compass, grid: Grid, contour: Contour, scale: Scale, seasons: Seasons, tzones: TimeZones,
+  compass: Compass, windrose: WindRose, contour: Contour, scale: Scale, seasons: Seasons, tzones: TimeZones,
   earth: EarthLayers, layers: Layers, epicenter: Epicenter, plates: Plates, volcano: Volcano, mountain: Mountain, hypso: Hypso, river: River,
   watercycle: WaterCycle, greenhouse: Greenhouse, climate: ClimateBelts, wind: WindFig,
   currents: Currents, population: Population, sectors: Sectors, iceberg: Iceberg,
@@ -499,7 +502,7 @@ export const FIGS = {
 
 // id урока → рисунок
 export const LESSON_IMG = {
-  'globe-2': 'seasons', 'globe-b1': 'seasons', 'read-globe-planet': 'seasons', 'globe-4': 'tzones', 'globe-5': 'tzones', 'read-globe-time': 'tzones', 'pro-olympiad-13': 'tzones',
+  'globe-2': 'seasons', 'globe-b1': 'orbit', 'read-globe-planet': 'seasons', 'globe-4': 'tzones', 'globe-5': 'tzones', 'read-globe-time': 'tzones', 'pro-olympiad-13': 'tzones',
   'globe-3': 'grid', 'read-globe-coords': 'grid', 'cart-2': 'scale', 'read-cart-scale': 'scale', 'pro-olympiad-14': 'scale', 'cart-3': 'compass', 'read-cart-orient': 'compass', 'read-cart-relief': 'contour',
   'hazards-1': 'epicenter', 'hazards-2': 'volcano', 'read-relief-earth': 'earth', 'read-relief-forms': 'mountain', 'relief-2': 'plates',
   'read-water-land': 'river', 'eco-1': 'greenhouse', 'eco-2': 'watercycle', 'read-climate-air': 'layers', 'read-climate-zones': 'climate', 'read-climate-wind': 'wind',

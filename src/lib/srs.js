@@ -9,8 +9,8 @@ export const MAX_ITEMS = 700 // потолок записей: состояни�
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) }
 
-// Ключ вопроса: текст + цель (на карте один текст, а целей много)
-export const qKey = (q) => hash(`${q?.q ?? ''}|${q?.target ?? ''}`)
+// Текст и цель. Различаем одинаковые формулировки у разных флагов.
+export const qKey = (q) => hash(`${q?.q ?? ''}|${q?.target ?? (q?.type === 'map' ? q.answer : q?.img?.startsWith('flag:') ? q.img : '')}`)
 
 const parse = (day) => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d) }
 const fmt = (ms) => new Date(ms).toISOString().slice(0, 10)

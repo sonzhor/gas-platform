@@ -51,13 +51,15 @@ export function buildContext(state) {
 
 // Запасная подсказка, если сервер недоступен: урок не должен зависеть от сети
 const LOCAL = {
-  ru: 'Перечитай вопрос и проверь свой выбор: что в условии с ним не сходится?',
-  kk: 'Сұрақты қайта оқып, таңдауыңды тексер: шартта оған не сәйкес келмейді?',
-  en: 'Read the question again and test your choice: what in it does not match?',
+  ru: ['Что именно нужно определить по условию?', 'Исключите вариант, который противоречит условию. Что осталось?', 'Вернитесь к ключевому факту в конспекте и проверьте каждый вариант по нему.'],
+  en: ['What is the question asking you to find?', 'Rule out an answer that contradicts the question. What remains?', 'Check each choice against the key fact in the notes.'],
+  kk: ['Сұрақта нені анықтау керек?', 'Шартқа қайшы нұсқаны алып тастаңыз. Не қалды?', 'Әр нұсқаны конспектідегі негізгі дерекпен салыстырыңыз.'],
 }
 
 /** Подсказка Гаса к вопросу урока (ступень 1–3). Никогда не бросает ошибку. */
-export async function askHint(payload, signal) {
+export async function askHint(payload, signal, { guest, fallback } = {}) {
+  const text = fallback || (LOCAL[payload.lang] ?? LOCAL.ru)[payload.rung - 1]
+  if (guest || !getToken()) return { text, source: 'offline' }
   try {
     const res = await fetch(`${BASE}/api/ai/hint`, {
       method: 'POST', signal,
@@ -67,7 +69,7 @@ export async function askHint(payload, signal) {
     const data = await res.json()
     if (res.ok && data.hint) return { text: data.hint, source: data.source }
   } catch { /* ниже запасной вариант */ }
-  return { text: LOCAL[payload.lang] ?? LOCAL.ru, source: 'offline' }
+  return { text, source: 'offline' }
 }
 
 /** Отправляет диалог и возвращает текст ответа. Бросает Error с понятным русским сообщением. */

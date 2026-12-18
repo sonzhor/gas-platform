@@ -1,3 +1,4 @@
+import { viaServer } from '../lib/api'
 import { useEffect, useMemo, useState } from 'react'
 import { Icon, Tile } from './Icon'
 import { Mascot } from './Mascot'
@@ -20,7 +21,7 @@ export default function CoachPlan({ state, program, openLesson }) {
   const [note, setNote] = useState(() => { try { const c = JSON.parse(sessionStorage.getItem('gas-coach') || 'null'); return c?.sig === sig ? c.text : null } catch { return null } })
 
   useEffect(() => {
-    if (!steps.length || note) return
+    if (steps.length < 2 || note || !viaServer()) return
     let live = true
     askCoach(steps.map(({ title, why }) => ({ title, why })))
       .then((r) => r.text)
@@ -36,7 +37,7 @@ export default function CoachPlan({ state, program, openLesson }) {
         <Mascot mood="happy" size={46} />
         <div>
           <b>{tr('План от Гаса на сегодня')}</b>
-          {note ? <p className="coach-note" translate="no">{note}</p> : <p className="coach-note wait" aria-label={tr('Гас думает')}><i /><i /><i /></p>}
+          {!viaServer() ? null : note ? <p className="coach-note" translate="no">{note}</p> : <p className="coach-note wait" aria-label={tr('Гас думает')}><i /><i /><i /></p>}
         </div>
       </div>
       <ol>

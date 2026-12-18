@@ -1,5 +1,5 @@
 // Новые схемы к урокам (тот же стиль, что в figures.jsx: плоские яркие формы, 2–3 подписи).
-const FONT = 'Manrope, system-ui, sans-serif'
+const FONT = 'Manrope Variable, system-ui, sans-serif'
 const INK = '#0f2a3d'
 const C = { blue: '#1cb0f6', blueD: '#1899d6', green: '#58cc02', orange: '#ff9600', yellow: '#ffc800', red: '#ff4b4b', brown: '#a5703f', brownD: '#8a5a30', sand: '#ecd29a', sky: '#dff3fd' }
 const halo = (c) => (c === '#fff' ? 'rgba(15,42,61,.35)' : c === INK ? 'rgba(255,255,255,.85)' : 'var(--card)')
